@@ -17,6 +17,8 @@ except ImportError:
     logger.warning("Could not import infrastructure logger, using basic logger for repo factory.")
 
 # --- Import Domain Entities ---
+from features.labeler.domain.entities.labeler import Labeler as LabelerEntity
+from features.labeler.domain.entities.labeler import Labeler as LabelerEntity
 # MARKER: Add Domain Entity Imports Here
 from features.orders.domain.entities.orders import Orders as OrdersEntity
 
@@ -24,6 +26,8 @@ from features.orders.domain.entities.orders import Orders as OrdersEntity
 from features.users.domain.entities.user import User as UserEntity
 
 # --- Import Concrete Repository Implementations ---
+from infrastructure.repositories.labeler_repository import LabelerRepository
+from infrastructure.repositories.labeler_repository import LabelerRepository
 # MARKER: Add Repository Implementation Imports Here
 from infrastructure.repositories.user_repository import UserRepository
 
@@ -42,6 +46,8 @@ PKType = Union[int, str, uuid.UUID] # Primary Key Type Union
 # --- Repository Mapping ---
 # Maps Domain Entity Type -> Concrete Repository Implementation Class
 _repository_map: Dict[Type[EntityType], Type[RepoImpl]] = {
+LabelerEntity: LabelerRepository,
+LabelerEntity: LabelerRepository,
     # MARKER: Add Repository Mappings Here
     OrdersEntity: OrdersRepository,
 

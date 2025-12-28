@@ -1,0 +1,55 @@
+// infrastructure/grpc/labeler.proto
+syntax = "proto3";
+
+package labeler.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// Service Definition
+service LabelerService {
+  rpc CreateLabeler(CreateLabelerRequest) returns (LabelerResponse);
+  rpc GetLabeler(GetLabelerRequest) returns (LabelerResponse);
+  rpc ListLabelers(ListLabelersRequest) returns (ListLabelersResponse);
+  rpc UpdateLabeler(UpdateLabelerRequest) returns (LabelerResponse);
+  rpc DeleteLabeler(DeleteLabelerRequest) returns (google.protobuf.Empty);
+}
+
+// TODO: Điền các message definitions tương ứng với các trường của bạn
+message Labeler {
+  string id = 1; // UUID as string
+  // Ví dụ: string name = 2;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message CreateLabelerRequest {
+  // Ví dụ: string name = 1;
+}
+
+message GetLabelerRequest {
+  string id = 1;
+}
+
+message LabelerResponse {
+  Labeler labeler = 1;
+}
+
+message ListLabelersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListLabelersResponse {
+  repeated Labeler labelers = 1;
+  string next_page_token = 2;
+}
+
+message UpdateLabelerRequest {
+  string id = 1;
+  // Ví dụ: optional string name = 2;
+}
+
+message DeleteLabelerRequest {
+  string id = 1;
+}

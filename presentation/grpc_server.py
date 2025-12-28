@@ -28,10 +28,14 @@ except ImportError:
     _fallback_grpc_server_cert_path = None
 
 # --- gRPC Servicer Imports ---
+# from features.labeler.presentation.grpc.labeler_service import LabelerServicer
+# from features.labeler.presentation.grpc.labeler_service import LabelerServicer
 # MARKER: Add gRPC Servicer Imports Here
 # Example: from features.users.presentation.grpc.users_service import UserServicer
 
 # --- gRPC Stub Registration Imports ---
+# from infrastructure.grpc import labeler_pb2_grpc
+# from infrastructure.grpc import labeler_pb2_grpc
 # MARKER: Add gRPC Stub Registration Imports Here
 # Example: from infrastructure.grpc import users_pb2_grpc
 
@@ -42,6 +46,8 @@ _stop_event = asyncio.Event()
 
 # --- Service Registration List (Populated by Markers) ---
 _GRPC_SERVICES_TO_REGISTER: List[Tuple[Callable[[Any, grpc.aio.Server], None], Any]] = [
+# (labeler_pb2_grpc.add_LabelerServiceServicer_to_server, LabelerServicer()),
+# (labeler_pb2_grpc.add_LabelerServiceServicer_to_server, LabelerServicer()),
     # MARKER: Add Servicer Registration Tuples Here
     # Example: (users_pb2_grpc.add_UserServiceServicer_to_server, UserServicer(dependencies...)),
 ]

@@ -41,6 +41,8 @@ except ImportError as e:
     CORE_IMPORTS_OK = False # Đánh dấu import thất bại
 
 # --- API Router Imports ---
+from features.labeler.presentation.api.v1.labeler_api import router as labeler_router
+from features.labeler.presentation.api.v1.labeler_api import router as labeler_router
 # MARKER: Add Feature Router Imports Here
 from features.users.presentation.api.v1.auth_api import router as auth_router
 
@@ -190,6 +192,8 @@ async def generic_exception_handler(request: Request, exc: Exception):
 # --- API Router Includes ---
 # Feature routers are included here. The generator script adds lines below the marker.
 
+app.include_router(labeler_router, prefix=settings.API_V1_STR)
+app.include_router(labeler_router, prefix=settings.API_V1_STR)
 # MARKER: Add Feature Router Includes Here
 app.include_router(users_crud_router, prefix=settings.API_V1_STR)
 

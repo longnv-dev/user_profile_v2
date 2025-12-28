@@ -72,3 +72,18 @@ class InternalServerError(BaseAppException):
 
 # You can define more specific exceptions inheriting from these as needed.
 # Example: class UserNotFoundError(NotFoundError): ...
+class DomainError(Exception):
+    """Base exception for domain rule violations."""
+    pass
+
+
+class SkillNotFoundError(DomainError):
+    pass
+
+
+class DuplicateSkillError(DomainError):
+    pass
+
+
+class LabelerSuspendedError(DomainError):
+    pass
