@@ -29,9 +29,7 @@ class Labeler(BaseModel):
     rating: Rating
     preferences: Preference
 
-    status: LabelerStatus = Field(default=LabelerStatus.ACTIVE)
-
-    # ===== Domain Queries =====
+    status: LabelerStatus = Field(default=LabelerStatus.ACTIVATE)
 
     def has_skill(self, skill_type, value: str) -> bool:
         return any(
@@ -44,8 +42,6 @@ class Labeler(BaseModel):
             if skill.id == skill_id:
                 return skill
         raise SkillNotFoundError(f"Skill {skill_id} not found")
-
-    # ===== Domain Commands =====
 
     def add_skill(self, skill: Skill):
         if self.status == LabelerStatus.SUSPENDED:
@@ -60,6 +56,23 @@ class Labeler(BaseModel):
         skill = self.get_skill(skill_id)
         skill.verify(verifier_id)
 
+    def remove_skill(self, skill: Skill):
+        self.skills.remove(skill)
+
+
     def suspend(self, reason: str):
         self.status = LabelerStatus.SUSPENDED
         # reason → dùng để emit DomainEvent nếu cần
+
+    def update_profile(self, new_profile: Profile):
+        self.profile = new_profile
+
+
+    def update_rating(self):
+        pass
+
+    def update_preferences(self, new_preferences: Preference):
+        self.preferences = new_preferences
+
+    def activate(self):
+        self.status = LabelerStatus.ACTIVATE
