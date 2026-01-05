@@ -18,7 +18,7 @@ if project_root not in sys.path:
 
 # Import settings and Base AFTER adjusting path
 try:
-    from app.config import settings
+    from _app.config import settings
     from infrastructure.database.base_model import Base # Import your Base
 except ImportError as e:
      print(f"[Migrations env.py] ERROR importing project modules: {e}")

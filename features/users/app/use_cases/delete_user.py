@@ -2,7 +2,7 @@ from typing import Any
 from uuid import UUID
 from infrastructure.repositories.base_repository import BaseRepositoryInterface # Use interface
 from infrastructure.uow import AbstractUnitOfWork
-from app.exceptions import NotFoundError
+from _app.exceptions import NotFoundError
 try: from infrastructure.utils.logging_config import logger
 except ImportError: import logging; logger = logging.getLogger(__name__)
 

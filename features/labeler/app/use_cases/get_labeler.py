@@ -2,7 +2,7 @@ from typing import Any
 from uuid import UUID
 from features.labeler.domain.entities.labeler import Labeler
 from infrastructure.repositories.base_repository import BaseRepositoryInterface
-from app.exceptions import NotFoundError
+from _app.exceptions import NotFoundError
 
 class GetLabelerUseCase:
     def __init__(self, repository: BaseRepositoryInterface[Any, Labeler]):

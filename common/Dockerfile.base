@@ -1,0 +1,66 @@
+# =============================================================================
+# ADLP Base Image
+# =============================================================================
+# This Dockerfile creates a shared base image for all ADLP microservices.
+# It pre-installs system dependencies and the common library to speed up builds.
+# =============================================================================
+
+FROM python:3.11-slim as base
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Install system dependencies required for:
+# - confluent-kafka (librdkafka)
+# - asyncpg (PostgreSQL client libs)
+# - General build tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    gcc \
+    libpq-dev \
+    librdkafka-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Poetry
+RUN pip install poetry==1.7.1
+
+# Set working directory
+WORKDIR /app
+
+# Copy only dependency files first (for layer caching)
+COPY pyproject.toml poetry.lock* ./
+
+# Install dependencies (no dev dependencies in production)
+RUN poetry config virtualenvs.create false \
+    && poetry install --no-interaction --no-ansi --only main
+
+# =============================================================================
+# Final Stage - Slim runtime image
+# =============================================================================
+FROM python:3.11-slim as runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install only runtime system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    librdkafka1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy installed packages from base stage
+COPY --from=base /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=base /usr/local/bin /usr/local/bin
+
+WORKDIR /app
+
+# Labels
+LABEL org.opencontainers.image.title="ADLP Base Image" \
+      org.opencontainers.image.description="Base image with common dependencies for ADLP microservices" \
+      org.opencontainers.image.version="0.1.0"
+
+# Default command (to be overridden by child images)
+CMD ["python", "--version"]

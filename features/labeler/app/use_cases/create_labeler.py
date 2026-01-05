@@ -3,7 +3,7 @@ from typing import Dict, Any
 from features.labeler.domain.entities.labeler import Labeler
 from infrastructure.repositories.labeler_repository import LabelerRepository
 from infrastructure.uow import AbstractUnitOfWork
-from app.exceptions import ConflictError, BadRequestError, UnprocessableEntityError
+from _app.exceptions import ConflictError, BadRequestError, UnprocessableEntityError
 
 try: from infrastructure.utils.logging_config import logger
 except ImportError: import logging; logger = logging.getLogger(__name__)

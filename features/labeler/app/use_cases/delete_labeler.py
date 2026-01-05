@@ -2,7 +2,7 @@ from typing import Any
 from uuid import UUID
 from infrastructure.repositories.base_repository import BaseRepositoryInterface
 from infrastructure.uow import AbstractUnitOfWork
-from app.exceptions import NotFoundError
+from _app.exceptions import NotFoundError
 
 class DeleteLabelerUseCase:
     def __init__(self, repository: BaseRepositoryInterface[Any, Any], uow: AbstractUnitOfWork):

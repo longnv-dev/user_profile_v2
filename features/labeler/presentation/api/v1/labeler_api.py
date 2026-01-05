@@ -13,8 +13,8 @@ from features.labeler.app.use_cases.list_labeler import ListLabelerUseCase
 from features.labeler.app.use_cases.update_labeler import UpdateLabelerUseCase
 from features.labeler.app.use_cases.delete_labeler import DeleteLabelerUseCase
 
-from app.dependencies import UoW, PasswordHasherDep, get_repo
-from app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, BadRequestError
+from _app.dependencies import UoW, PasswordHasherDep, get_repo
+from _app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, BadRequestError
 from infrastructure.repositories.labeler_repository import LabelerRepository
 from infrastructure.repositories.base_repository import BaseRepositoryInterface
 

@@ -14,9 +14,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 # --- Core Application Imports ---
 # Use try-except for robustness during template generation/testing
 try:
-    from app.config import settings
+    from _app.config import settings
     from infrastructure.utils.logging_config import logger
-    from app.exceptions import BaseAppException # Chỉ import Base là đủ cho handler chính
+    from _app.exceptions import BaseAppException # Chỉ import Base là đủ cho handler chính
     from infrastructure.middleware.logging_middleware import LoggingMiddleware
     from infrastructure.cache.factory import close_cache_connections
     from infrastructure.database.session import close_db_connections

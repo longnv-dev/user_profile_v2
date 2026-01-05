@@ -13,7 +13,7 @@ from infrastructure.uow import AbstractUnitOfWork
 from infrastructure.repositories.base_repository import BaseRepositoryInterface, PKType # Import PKType
 
 # --- Application Specific Imports ---
-from app.exceptions import ConflictError, UnprocessableEntityError # App-level exceptions
+from _app.exceptions import ConflictError, UnprocessableEntityError # App-level exceptions
 # Use configured logger if available
 try: from infrastructure.utils.logging_config import logger
 except ImportError: logger = logging.getLogger(__name__)

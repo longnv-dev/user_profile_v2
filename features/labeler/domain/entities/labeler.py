@@ -7,7 +7,7 @@ from .profile import Profile
 from .rating import Rating
 from ..value_objects.preference import Preference
 from ..value_objects.labeler_status import LabelerStatus
-from app.exceptions import (
+from _app.exceptions import (
     DomainError,
     DuplicateSkillError,
     SkillNotFoundError,

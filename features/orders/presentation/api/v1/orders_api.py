@@ -21,9 +21,9 @@ from features.orders.app.use_cases.create_orders import CreateOrdersUseCase
 
 # --- Common Dependencies & Exceptions ---
 # Import UoW, Session provider (DBSession), Repo factory (get_repo)
-from app.dependencies import UoW, DBSession, get_repo
+from _app.dependencies import UoW, DBSession, get_repo
 # Import custom application exceptions to map use case errors to HTTP responses
-from app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, ForbiddenError, BadRequestError
+from _app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, ForbiddenError, BadRequestError
 # Import configured logger
 try: from infrastructure.utils.logging_config import logger
 except ImportError: import logging; logger = logging.getLogger(__name__)

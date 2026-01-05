@@ -6,7 +6,7 @@ from features.users.domain.entities.user import User as UserEntity
 from infrastructure.repositories.user_repository import UserRepository
 from infrastructure.database.models.user_model import User as UserModel
 from infrastructure.uow import AbstractUnitOfWork
-from app.exceptions import ConflictError, UnprocessableEntityError, BadRequestError
+from _app.exceptions import ConflictError, UnprocessableEntityError, BadRequestError
 from infrastructure.utils.security import PasswordHasher
 try: from infrastructure.utils.logging_config import logger
 except ImportError: import logging; logger = logging.getLogger(__name__)

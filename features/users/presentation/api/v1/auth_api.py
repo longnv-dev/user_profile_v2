@@ -7,8 +7,8 @@ from uuid import UUID
 from features.users.app.use_cases.authenticate_user import AuthenticateUserUseCase
 from features.users.app.use_cases.get_user import GetUserUseCase
 # ---> SỬA: Import get_repo từ app.dependencies
-from app.dependencies import PasswordHasherDep, get_repo, DBSession # Import DBSession nếu cần type hint bên trong provider
-from app.exceptions import UnauthorizedError, NotFoundError
+from _app.dependencies import PasswordHasherDep, get_repo, DBSession # Import DBSession nếu cần type hint bên trong provider
+from _app.exceptions import UnauthorizedError, NotFoundError
 
 # Auth JWT functions & schemas
 from infrastructure.auth.jwt import create_access_token, TokenResponse, TokenPayload, get_token_payload

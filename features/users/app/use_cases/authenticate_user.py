@@ -3,7 +3,7 @@ from features.users.domain.entities.user import User as UserEntity
 # ---> SỬA IMPORT REPO
 from infrastructure.repositories.user_repository import UserRepository
 from infrastructure.utils.security import PasswordHasher
-from app.exceptions import UnauthorizedError
+from _app.exceptions import UnauthorizedError
 try: from infrastructure.utils.logging_config import logger
 except ImportError: import logging; logger = logging.getLogger(__name__)
 

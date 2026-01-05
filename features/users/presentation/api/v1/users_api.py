@@ -17,8 +17,8 @@ from features.users.app.use_cases.update_user import UpdateUserUseCase
 from features.users.app.use_cases.delete_user import DeleteUserUseCase
 
 # ---> SỬA: Import dependencies đúng
-from app.dependencies import UoW, PasswordHasherDep, get_repo # Import get_repo
-from app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, ForbiddenError, BadRequestError
+from _app.dependencies import UoW, PasswordHasherDep, get_repo # Import get_repo
+from _app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError, ForbiddenError, BadRequestError
 
 # Auth & Permissions
 from infrastructure.auth.jwt import get_token_payload, TokenPayload

@@ -15,7 +15,7 @@ except ImportError:
     logger = logging.getLogger(__name__)
     logger.warning("Using basic logger for grpc_server.py.")
 try:
-    from app.config import settings
+    from _app.config import settings
     GRPC_SETTINGS_IMPORTED = True
 except ImportError:
     logger.error("Cannot import app settings for gRPC server configuration. Using default values.")

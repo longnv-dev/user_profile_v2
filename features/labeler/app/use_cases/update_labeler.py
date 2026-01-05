@@ -3,7 +3,7 @@ from uuid import UUID
 from features.labeler.domain.entities.labeler import Labeler
 from infrastructure.repositories.labeler_repository import LabelerRepository
 from infrastructure.uow import AbstractUnitOfWork
-from app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError
+from _app.exceptions import NotFoundError, ConflictError, UnprocessableEntityError
 
 class UpdateLabelerUseCase:
     def __init__(self, repository: LabelerRepository, uow: AbstractUnitOfWork):
