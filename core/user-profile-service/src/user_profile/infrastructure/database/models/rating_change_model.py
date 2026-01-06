@@ -5,7 +5,7 @@ from uuid import uuid4
 from infrastructure.database.base_model import Base, UUIDType
 
 
-class RatingChanges(Base):
+class RatingChangeModel(Base):
     __tablename__ = "rating_change"
 
     id: Mapped[UUID] = mapped_column(

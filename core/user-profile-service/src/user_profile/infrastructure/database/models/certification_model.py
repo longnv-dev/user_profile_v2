@@ -6,9 +6,9 @@ from infrastructure.database.base_model import Base, UUIDType
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.infrastructure.database.models.skill_model import LabelerSkills
+    from user_profile.infrastructure.database.models.skill_model import LabelerSkillModel
 
-class Certifications(Base, TimestampMixin, UUIDMixin):
+class CertificationModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "certification"
     skill_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
@@ -17,10 +17,10 @@ class Certifications(Base, TimestampMixin, UUIDMixin):
         index=True,
     )
 
-    skill: Mapped[str] = mapped_column(
-        sa.String(100),
-        nullable=False,
-    )
+    # skill: Mapped[str] = mapped_column(
+    #     sa.String(100),
+    #     nullable=False,
+    # )
 
     issued_by: Mapped[str] = mapped_column(
         sa.String(255),
@@ -34,8 +34,6 @@ class Certifications(Base, TimestampMixin, UUIDMixin):
         nullable=False,
     )
 
-    expires_at: Mapped[sa.DateTime | None] = mapped_column(
-        sa.DateTime(timezone=True)
-    )
+    validity_period: Mapped[int] = mapped_column(sa.Integer, nullable=False, default=0)
 
-    skill:Mapped["LabelerSkills"] = relationship("SkillORM", back_populates="certifications")
+    skill: Mapped["LabelerSkillModel"] = relationship("SkillORM", back_populates="certifications")

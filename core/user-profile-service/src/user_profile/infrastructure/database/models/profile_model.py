@@ -6,11 +6,11 @@ from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.infrastructure.database.models.labeler_model import Labelers
-class LabelerProfiles(Base, TimestampMixin, UUIDMixin):
+    from user_profile.infrastructure.database.models.labeler_model import LabelerModel
+class LabelerProfileModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "labeler_profile"
 
-    labeler_id: Mapped[UUID] = mapped_column(
+    user_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
         primary_key=True,
@@ -33,4 +33,4 @@ class LabelerProfiles(Base, TimestampMixin, UUIDMixin):
     #     onupdate=sa.func.now(),
     # )
 
-    labeler: Mapped["Labelers"] = relationship("LabelerORM", back_populates="profile")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="profile")

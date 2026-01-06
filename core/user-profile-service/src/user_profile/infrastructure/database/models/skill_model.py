@@ -3,16 +3,16 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from uuid import uuid4, UUID
 from infrastructure.database.base_model import Base, UUIDType
-from app.domain.value_objects.enum import  Proficiency, SkillType
+from user_profile.domain.value_objects.enum import  Proficiency, SkillType
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.infrastructure.database.models.labeler_model import Labelers
-    from app.infrastructure.database.models.certification_model import Certifications
-class LabelerSkills(Base, UUIDMixin, TimestampMixin):
+    from user_profile.infrastructure.database.models.labeler_model import LabelerModel
+    from user_profile.infrastructure.database.models.certification_model import CertificationModel
+class LabelerSkillModel(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "labeler_skill"
 
-    labeler_id: Mapped[UUID] = mapped_column(
+    user_id: Mapped[UUID] = mapped_column(
         UUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
         nullable=False,
@@ -46,12 +46,12 @@ class LabelerSkills(Base, UUIDMixin, TimestampMixin):
     verified_at: Mapped[sa.DateTime | None] = mapped_column(
         sa.DateTime(timezone=True)
     )
-    certifications:Mapped[list["Certifications"]] = relationship(
+    certifications:Mapped[list["CertificationModel"]] = relationship(
         "CertificationORM",
         cascade="all, delete-orphan",
         back_populates="labeler",
     )    
-    labeler: Mapped["Labelers"] = relationship("LabelerORM", back_populates="skills")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="skills")
 
     __table_args__ = (
         sa.UniqueConstraint(

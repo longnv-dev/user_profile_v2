@@ -13,25 +13,22 @@ from uuid import UUID
 from common.events import DomainEvent
 from common.utils import IDGenerator
 
-from assignment.domain.entities.assignment import Assignment
-from assignment.domain.events import (
-    BatchClaimed,
-    BatchCreated,
-    BatchExpired,
-    BatchLocked,
-    BatchRouted,
-    BatchSubmitted,
-    BatchUnlocked,
-    ProgressUpdated,
+from user_profile.domain.value_objects.enum import Language, ProfileStatus
+from user_profile.domain.entities.certification import Certification
+from user_profile.domain.entities.profile import LabelerProfile
+from user_profile.domain.entities.skill import LabelerSkill
+from user_profile.domain.events import (
+    ProfileCreated,
+    ProfileUpdated
 )
-from assignment.domain.value_objects.batch_status import BatchStatus
-from assignment.domain.value_objects.difficulty import Difficulty
-from assignment.domain.value_objects.money import Money
-from assignment.domain.value_objects.priority import Priority
-from assignment.domain.value_objects.quality_tier import QualityTier
-from assignment.domain.value_objects.skills import Skills
-from assignment.domain.value_objects.unlock_reason import UnlockReason
-from assignment.exceptions import (
+# from user_profile.domain.value_objects.batch_status import BatchStatus
+# from user_profile.domain.value_objects.difficulty import Difficulty
+# from user_profile.domain.value_objects.money import Money
+# from user_profile.domain.value_objects.priority import Priority
+# from user_profile.domain.value_objects.quality_tier import QualityTier
+# from user_profile.domain.value_objects.skills import Skills
+# from user_profile.domain.value_objects.unlock_reason import UnlockReason
+from user_profile.exceptions import (
     BatchAlreadyClaimedError,
     BatchNotAvailableError,
     InvalidStateTransitionError,
@@ -39,7 +36,7 @@ from assignment.exceptions import (
 
 
 @dataclass
-class Batch:
+class Labeler:
     """Batch Aggregate Root.
 
     Core aggregate for the Assignment bounded context.
@@ -54,56 +51,28 @@ class Batch:
 
     # Identity
     id: UUID = field(default_factory=IDGenerator.next_uuid)
-    name: str = ""
-    source_item_id: UUID = field(default_factory=IDGenerator.next_uuid)
-
-    # Task info
-    task_count: int = 0
-    completed_task_count: int = 0
-
-    # Classification
-    quality_tier: QualityTier = QualityTier.STANDARD
-    difficulty: Difficulty = Difficulty.MEDIUM
-    required_skills: Skills = field(default_factory=Skills.empty)
-
-    # State
-    status: BatchStatus = BatchStatus.QUEUED
-    priority: Priority = field(default_factory=lambda: Priority(score=500))
-
-    # Assignment (nullable)
-    assignment: Assignment | None = None
-
-    # Financials
-    earning_amount: Money = field(default_factory=Money.zero)
-
+    user_id: UUID 
+    
     # Metadata
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    deadline: datetime | None = None
 
-    # Rejection tracking (Gotcha #1: use these instead of REWORK status)
-    rejection_count: int = 0
-    rejection_reason: str | None = None
+    # status
+    status: ProfileStatus
 
-    # Version for optimistic locking
-    version: int = 0
-
+    profile: LabelerProfile | None
+    skill: LabelerSkill | None
     # Domain events (to be published after persistence)
     _events: list[DomainEvent] = field(default_factory=list)
 
     @classmethod
     def create(
         cls,
-        source_item_id: UUID,
-        name: str,
-        task_count: int,
-        quality_tier: QualityTier,
-        difficulty: Difficulty,
-        required_skills: Skills,
-        priority: Priority,
-        earning_amount: Money,
-        deadline: datetime | None = None,
-    ) -> "Batch":
+        user_id: UUID,
+        full_name: str = "",
+        country: str = "",
+        language: str = ""
+    ) -> "Labeler":
         """Factory method to create a new batch.
 
         Args:
@@ -120,38 +89,86 @@ class Batch:
         Returns:
             New Batch instance with BatchCreated event.
         """
-        batch = cls(
-            id=IDGenerator.next_uuid(),
-            source_item_id=source_item_id,
-            name=name,
-            task_count=task_count,
-            quality_tier=quality_tier,
-            difficulty=difficulty,
-            required_skills=required_skills,
-            status=BatchStatus.QUEUED,
-            priority=priority,
-            earning_amount=earning_amount,
-            deadline=deadline,
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+        labeler = cls(
+            user_id = user_id,
+            status = ProfileStatus.INACTIVATE
         )
-
-        batch._add_event(
-            BatchCreated(
-                batch_id=batch.id,
-                source_item_id=source_item_id,
-                name=name,
-                task_count=task_count,
-                quality_tier=quality_tier.value,
-                difficulty=difficulty.value,
-                required_skills=required_skills.to_list(),
-                priority_score=priority.score,
-                earning_amount=float(earning_amount.amount),
-                earning_currency=earning_amount.currency.value,
+        profile = LabelerProfile.create(user_id = user_id, 
+                                        full_name = full_name,
+                                        country = country,
+                                        language=language
+                                        )
+        labeler.profile = profile
+        labeler._add_event(
+            ProfileCreated(
+                user_id = user_id,
+                full_name = full_name,
+                country = country,
+                language = language,
+                status = ProfileStatus.ACTIVATE
             )
         )
+        return labeler
 
-        return batch
+    def update_profile(
+        self,
+        full_name: str = "",
+        country: str = "",
+        language: str = "",
+        bio: str = "",
+        avatar_url : str= "",
+        _timezone: str = "UTC"
+    ):
+        """Factory method to create a new batch.
+
+        Args:
+            source_item_id: ID of the source data item.
+            name: Human-readable batch name.
+            task_count: Number of tasks in the batch.
+            quality_tier: Quality tier for the batch.
+            difficulty: Task difficulty level.
+            required_skills: Skills required to work on this batch.
+            priority: Calculated priority score.
+            earning_amount: Expected earning for completing the batch.
+            deadline: Optional deadline timestamp.
+
+        Returns:
+            New Batch instance with BatchCreated event.
+        """
+        is_change = False
+        if full_name:
+            self.profile.full_name = full_name
+            is_change = True
+        if country:
+            self.profile.country = country
+            is_change = True
+        if language:
+            self.profile.language = language
+            is_change = True
+        if bio: 
+            self.profile.bio = bio
+            is_change = True
+        if avatar_url: 
+            self.profile.avatar_url = avatar_url
+            is_change = True
+        if _timezone: 
+            self.profile._timezone = _timezone
+            is_change = True
+        if is_change:                                        
+            self.profile.updated_at=datetime.now(timezone.utc)
+
+        # self._add_event(
+        #     ProfileUpdated(
+        #         changed_fields = user_id,
+        #     )
+        # )
+        # return labeler
+    def add_skill(self, skill: LabelerSkill):
+        self.skill = skill
+        
+    def verify_skill(self, skill: LabelerSkill):
+        self.skill = skill
+
 
     def route_to(self, eligible_labeler_ids: list[UUID]) -> None:
         """Record eligible labelers for pre-routed pool.

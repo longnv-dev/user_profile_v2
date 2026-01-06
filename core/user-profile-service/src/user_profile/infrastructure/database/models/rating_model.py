@@ -6,9 +6,9 @@ from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.infrastructure.database.models.labeler_model import Labelers
+    from user_profile.infrastructure.database.models.labeler_model import LabelerModel
 
-class LabelerRatings(Base, TimestampMixin, UUIDMixin):
+class LabelerRatingModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "labeler_rating"
 
     labeler_id: Mapped[UUID] = mapped_column(
@@ -31,7 +31,7 @@ class LabelerRatings(Base, TimestampMixin, UUIDMixin):
         default=0.0,
     )
 
-    labeler: Mapped["Labelers"] = relationship("LabelerORM", back_populates="rating")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="rating")
 
     rating_changes = relationship(
         "RatingChangeORM",

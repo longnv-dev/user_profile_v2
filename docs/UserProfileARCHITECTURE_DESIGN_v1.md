@@ -471,15 +471,7 @@ user-profile-service/
     "user_id": "uuid",
     "country": "vi",
     "language": "vi",
-    "status": "activate",
-    "skill": {
-      "type": "language",
-      "value": "vi-VN",
-      "proficiency": "expert",
-      "verified": true,
-      "verified_by": "admin_uuid",
-      "verified_at": "2025-12-21T10:00:00Z"      
-    }
+    "status": "activate"
   }
 }
 ```
@@ -499,14 +491,9 @@ user-profile-service/
     "country": "vi",
     "language": "vi",
     "status": "activate",
-    "skill": {
-      "type": "language",
-      "value": "vi-VN",
-      "proficiency": "expert",
-      "verified": true,
-      "verified_by": "admin_uuid",
-      "verified_at": "2025-12-21T10:00:00Z"      
-    }
+    "changed_fields": {
+        "language": "en"
+        }
   }
 }
 ```
@@ -534,7 +521,26 @@ user-profile-service/
     }
 }
 ```
+#### 5.3.3 RatingUpdated
 
+```json
+{
+  "event_id": "uuid",
+  "event_type": "RatingUpdated",
+  "aggregate_type": "Labeler",
+  "aggregate_id": "labeler_uuid",
+  "version": 1,
+  "timestamp": "2025-12-21T10:00:00Z",
+  "correlation_id": "workflow-123",
+  "payload": {
+    "user_id": "uuid",
+    "old_rating": "1900",
+    "new_rating": "1910",
+    "delta": "1.1",
+    "reason": "BatchCompleted"
+    }
+}
+```
 
 ---
 

@@ -6,10 +6,10 @@ from common.db import Base, TimestampMixin, UUIDMixin
 from app.domain.value_objects.enum import ProfileStatus
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.infrastructure.database.models.profile_model import LabelerProfiles
-    from app.infrastructure.database.models.skill_model import LabelerSkills
-    from app.infrastructure.database.models.rating_model import LabelerRatings    
-class Labelers(Base, TimestampMixin, UUIDMixin):
+    from user_profile.infrastructure.database.models.profile_model import LabelerProfileModel
+    from user_profile.infrastructure.database.models.skill_model import LabelerSkillModel
+    from user_profile.infrastructure.database.models.rating_model import LabelerRatingModel  
+class LabelerModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "labeler"
 
     user_id: Mapped[UUID] = mapped_column(
@@ -27,20 +27,20 @@ class Labelers(Base, TimestampMixin, UUIDMixin):
 
     # ===== Relationships =====
 
-    profile: Mapped["LabelerProfiles"] = relationship(
+    profile: Mapped["LabelerProfileModel"] = relationship(
         "LabelerProfileORM",
         uselist=False,
         cascade="all, delete-orphan",
         back_populates="labeler",
     )
 
-    skills: Mapped[list["LabelerSkills"]] = relationship(
+    skills: Mapped[list["LabelerSkillModel"]] = relationship(
         "LabelerSkillORM",
         cascade="all, delete-orphan",
         back_populates="labeler",
     )
 
-    rating: Mapped["LabelerRatings"] = relationship(
+    rating: Mapped["LabelerRatingModel"] = relationship(
         "LabelerRatingORM",
         uselist=False,
         cascade="all, delete-orphan",
