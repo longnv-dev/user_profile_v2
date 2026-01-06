@@ -7,31 +7,19 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from assignment.domain.value_objects.money import Money
-
-
 @dataclass
-class LabelerProfiles:
+class LabelerRating:
     id: UUID = field(default_factory=uuid4)
     user_id: UUID = field(default_factory=uuid4)
-    full_name:str = ""
-    country: str = ""
-    bio: str| None = None
-    avatar_url : str | None = None
-    language:str | None = None
-    timezone: str | None = None
+    current:int = 0
+    total_batches_completed: int = 0
+    average_quality_score: float = 0.0
 
     @classmethod
     def create(
         cls,
-        user_id: UUID,
-        full_name: str,
-        country: str,
-        bio: str = "",
-        avatar_url: str = "",
-        language: str = "",
-        timezone: str = ""
-    ) -> "LabelerProfiles":
+        user_id: UUID
+    ) -> "LabelerRating":
         """Factory method to create a new assignment.
 
         Args:
@@ -45,36 +33,19 @@ class LabelerProfiles:
         return cls(
             id=uuid4(),
             user_id=user_id,
-            full_name=full_name,
-            country=country,
-            bio=bio,
-            avatar_url = avatar_url,
-            language = language,
-            timezone = timezone
+            current = 0,
+            total_batches_completed = 0,
+            average_quality_score = 0.0
         )
 
-    def update(self, full_name: str,
-            country: str,
-            bio: str = "",
-            avatar_url: str = "",
-            language: str = "",
-            timezone: str = ""
+    def update(self,
+            total_batches_completed = 0,
+            average_quality_score = 0.0
         ) -> None:
         """Update completed task count (checkpoint).
 
         Args:
             completed_count: Number of tasks completed.
         """
-        if full_name:
-            self.full_name = full_name
-        if avatar_url:
-            self.avatar_url = avatar_url
-        if bio:
-            self.bio = bio
-        if country:
-            self.country = country
-        if language:
-            self.language = language
-        if timezone:
-            self.timezone = timezone
+        pass
 

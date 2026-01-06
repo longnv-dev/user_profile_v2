@@ -23,9 +23,6 @@ class LabelerSkillModel(Base, UUIDMixin, TimestampMixin):
         sa.Enum(name="skill_type_enum"),
         nullable=False,
     )
-
-
-
     value: Mapped[str] = mapped_column(sa.String(100), nullable=False)
 
     proficiency: Mapped[Proficiency] = mapped_column(
@@ -50,7 +47,7 @@ class LabelerSkillModel(Base, UUIDMixin, TimestampMixin):
         "CertificationORM",
         cascade="all, delete-orphan",
         back_populates="labeler",
-    )    
+    )
     labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="skills")
 
     __table_args__ = (

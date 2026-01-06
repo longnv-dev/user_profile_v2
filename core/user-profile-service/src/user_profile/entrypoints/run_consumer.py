@@ -46,11 +46,11 @@ async def main() -> None:
 
         # Register handlers
         consumer.register_handler(
-            "prelabel.item.PrelabelCompleted",
+            "BatchAccepted",
             prelabel_handler.handle,
         )
         consumer.register_handler(
-            "quality.batch.QualityRejected",
+            "UserRegistered",
             quality_handler.handle,
         )
 
