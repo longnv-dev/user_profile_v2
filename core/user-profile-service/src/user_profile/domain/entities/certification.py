@@ -7,9 +7,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from assignment.domain.value_objects.money import Money
-
-
 @dataclass
 class Certification:
     id: UUID = field(default_factory=uuid4)

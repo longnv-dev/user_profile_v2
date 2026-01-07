@@ -17,10 +17,12 @@ from user_profile.domain.value_objects.enum import Language, ProfileStatus
 from user_profile.domain.entities.certification import Certification
 from user_profile.domain.entities.profile import LabelerProfile
 from user_profile.domain.entities.skill import LabelerSkill
+from user_profile.domain.entities.rating import LabelerRating
 from user_profile.domain.events import (
     ProfileCreated,
     ProfileUpdated
 )
+from user_profile.domain.value_objects.enum import  Proficiency, SkillType
 # from user_profile.domain.value_objects.batch_status import BatchStatus
 # from user_profile.domain.value_objects.difficulty import Difficulty
 # from user_profile.domain.value_objects.money import Money
@@ -61,7 +63,8 @@ class Labeler:
     status: ProfileStatus
 
     profile: LabelerProfile | None
-    skill: LabelerSkill | None
+    skills: list[LabelerSkill] | None
+    rating: LabelerRating | None
     # Domain events (to be published after persistence)
     _events: list[DomainEvent] = field(default_factory=list)
 
@@ -164,9 +167,9 @@ class Labeler:
         # )
         # return labeler
     def add_skill(self, skill: LabelerSkill):
-        self.skill = skill
-        
-    def verify_skill(self, skill: LabelerSkill):
+        self.skills.append
+
+    def verify_skill(self, skill: LabelerSkill, user):
         self.skill = skill
 
 
@@ -373,7 +376,6 @@ class Labeler:
 
     def update_progress(self, completed_count: int) -> None:
         """Update completed task count (checkpoint).
-
         Args:
             completed_count: Number of tasks completed.
         """
@@ -409,7 +411,6 @@ class Labeler:
 
     def collect_events(self) -> list[DomainEvent]:
         """Collect and clear pending domain events.
-
         Returns:
             List of domain events to be published.
         """

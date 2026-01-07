@@ -20,7 +20,7 @@ class LabelerSkill:
     verified: bool = False
     verified_by: UUID | None = None
     verified_at: datetime | None = None
-
+    
     @classmethod
     def create(
         cls,
