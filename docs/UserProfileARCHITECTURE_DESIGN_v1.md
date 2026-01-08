@@ -188,7 +188,7 @@ Rel_L(consumer, kafka, "Consumes events")
 classDiagram
     class Labeler {
         -id UUID
-        -user_id UUID
+        -labeler_id UUID
         -profile Profile 
         -skills list[Skill]
         -rating Rating
@@ -468,7 +468,7 @@ user-profile-service/
   "aggregate_type": "Labeler",
   "aggregate_id": "labeler_uuid",
   "payload": {
-    "user_id": "uuid",
+    "labeler_id": "uuid",
     "country": "vi",
     "language": "vi",
     "status": "activate"
@@ -487,7 +487,7 @@ user-profile-service/
   "aggregate_type": "Labeler",
   "aggregate_id": "labeler_uuid",
   "payload": {
-    "user_id": "uuid",
+    "labeler_id": "uuid",
     "country": "vi",
     "language": "vi",
     "status": "activate",
@@ -509,7 +509,7 @@ user-profile-service/
   "timestamp": "2025-12-21T10:00:00Z",
   "correlation_id": "workflow-123",
   "payload": {
-    "user_id": "uuid",
+    "labeler_id": "uuid",
     "skill": {
       "type": "language",
       "value": "vi-VN",
@@ -533,7 +533,7 @@ user-profile-service/
   "timestamp": "2025-12-21T10:00:00Z",
   "correlation_id": "workflow-123",
   "payload": {
-    "user_id": "uuid",
+    "labeler_id": "uuid",
     "old_rating": "1900",
     "new_rating": "1910",
     "delta": "1.1",

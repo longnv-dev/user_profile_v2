@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 class LabelerProfileModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "labeler_profile"
 
-    user_id: Mapped[UUID] = mapped_column(
+    labeler_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
         primary_key=True,

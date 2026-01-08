@@ -1064,7 +1064,7 @@ We identify Bounded Contexts based on:
 ```yaml
 GET /users/{id}
 Response:
-  user_id: uuid
+  labeler_id: uuid
   email: string
   role: enum[labeler, reviewer, admin, consumer]
   status: enum[active, suspended, deleted]
@@ -1116,7 +1116,7 @@ Query:
 Response:
   labelers: [
     {
-      user_id: uuid,
+      labeler_id: uuid,
       rating: integer,
       skills: [skill],
       active_batches: integer
@@ -1175,7 +1175,7 @@ Request:
 
 **API Contract:**
 ```yaml
-POST /wallets/{user_id}/credit
+POST /wallets/{labeler_id}/credit
 Request:
   amount: decimal
   reference_type: "batch"
@@ -1351,7 +1351,7 @@ Response:
 ```yaml
 Entities:
   User: {id, email, password_hash, role, status}
-  Session: {id, user_id, token, expires_at}
+  Session: {id, labeler_id, token, expires_at}
 
 Value Objects:
   Credential: {email, password}
@@ -1366,19 +1366,19 @@ Aggregates:
     - Sessions
 
 Domain Events:
-  UserRegistered: {user_id, email, role, timestamp}
-  EmailVerified: {user_id, timestamp}
-  UserLoggedIn: {user_id, session_id, timestamp}
-  UserSuspended: {user_id, reason, timestamp}
+  UserRegistered: {labeler_id, email, role, timestamp}
+  EmailVerified: {labeler_id, timestamp}
+  UserLoggedIn: {labeler_id, session_id, timestamp}
+  UserSuspended: {labeler_id, reason, timestamp}
 ```
 
 #### User Profile Context
 
 ```yaml
 Entities:
-  Labeler: {user_id, profile, skills, rating, preferences}
+  Labeler: {labeler_id, profile, skills, rating, preferences}
   Profile: {full_name, bio, avatar_url, country}
-  Rating: {user_id, rating, history}
+  Rating: {labeler_id, rating, history}
 
 Value Objects:
   Skill: {type, value, proficiency_level}
@@ -1393,19 +1393,19 @@ Aggregates:
     - Preferences
 
 Domain Events:
-  ProfileUpdated: {user_id, fields_changed, timestamp}
-  SkillAdded: {user_id, skill, timestamp}
-  SkillVerified: {user_id, skill, verified_by, timestamp}
-  RatingUpdated: {user_id, old_rating, new_rating, reason, timestamp}
+  ProfileUpdated: {labeler_id, fields_changed, timestamp}
+  SkillAdded: {labeler_id, skill, timestamp}
+  SkillVerified: {labeler_id, skill, verified_by, timestamp}
+  RatingUpdated: {labeler_id, old_rating, new_rating, reason, timestamp}
 ```
 
 #### Wallet & Payment Context
 
 ```yaml
 Entities:
-  Wallet: {user_id, balance, pending_balance, currency}
-  Transaction: {id, user_id, type, amount, status}
-  WithdrawalRequest: {id, user_id, amount, payment_method, status}
+  Wallet: {labeler_id, balance, pending_balance, currency}
+  Transaction: {id, labeler_id, type, amount, status}
+  WithdrawalRequest: {id, labeler_id, amount, payment_method, status}
 
 Value Objects:
   Money: {amount, currency}
@@ -1418,9 +1418,9 @@ Aggregates:
     - WithdrawalRequests (collection)
 
 Domain Events:
-  EarningCredited: {user_id, amount, batch_id, timestamp}
-  WithdrawalRequested: {withdrawal_id, user_id, amount, timestamp}
-  WithdrawalCompleted: {withdrawal_id, user_id, amount, timestamp}
+  EarningCredited: {labeler_id, amount, batch_id, timestamp}
+  WithdrawalRequested: {withdrawal_id, labeler_id, amount, timestamp}
+  WithdrawalCompleted: {withdrawal_id, labeler_id, amount, timestamp}
 
 Invariants:
   - balance >= 0
@@ -1636,11 +1636,11 @@ class StripePaymentAdapter:
     "payload": {
       "type": "object",
       "properties": {
-        "user_id": {"type": "string", "format": "uuid"},
+        "labeler_id": {"type": "string", "format": "uuid"},
         "email": {"type": "string", "format": "email"},
         "role": {"type": "string", "enum": ["labeler", "reviewer", "admin", "consumer"]}
       },
-      "required": ["user_id", "email", "role"]
+      "required": ["labeler_id", "email", "role"]
     }
   },
   "required": ["event_id", "event_type", "timestamp", "version", "payload"]
@@ -1809,7 +1809,7 @@ class StripePaymentAdapter:
 │                        Labeler                               │
 │                   (Aggregate Root)                           │
 ├─────────────────────────────────────────────────────────────┤
-│ + user_id: UserId                                           │
+│ + labeler_id: UserId                                           │
 │ + profile: Profile                                          │
 │ + rating: Rating                                            │
 │ + status: LabelerStatus                                     │

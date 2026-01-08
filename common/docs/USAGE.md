@@ -185,10 +185,10 @@ db_settings = DatabaseSettings()
 session_manager = AsyncSessionManager(db_settings)
 
 # Use in async context
-async def get_user(user_id: str):
+async def get_user(labeler_id: str):
     async with session_manager.session() as session:
         result = await session.execute(
-            select(User).where(User.id == user_id)
+            select(User).where(User.id == labeler_id)
         )
         return result.scalar_one_or_none()
 

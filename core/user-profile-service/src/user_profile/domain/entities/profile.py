@@ -13,7 +13,7 @@ from assignment.domain.value_objects.money import Money
 @dataclass
 class LabelerProfile:
     id: UUID = field(default_factory=uuid4)
-    user_id: UUID = field(default_factory=uuid4)
+    labeler_id: UUID = field(default_factory=uuid4)
     full_name:str = ""
     country: str = ""
     bio: str| None = None
@@ -24,7 +24,7 @@ class LabelerProfile:
     @classmethod
     def create(
         cls,
-        user_id: UUID,
+        labeler_id: UUID,
         full_name: str,
         country: str,
         bio: str = "",
@@ -44,7 +44,7 @@ class LabelerProfile:
         """
         return cls(
             id=uuid4(),
-            user_id=user_id,
+            labeler_id=labeler_id,
             full_name=full_name,
             country=country,
             bio=bio,

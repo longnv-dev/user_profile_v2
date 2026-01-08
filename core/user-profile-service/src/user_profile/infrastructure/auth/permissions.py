@@ -59,8 +59,8 @@ def require_permission(
         Performs the actual permission checks based on the factory's configuration.
         Raises HTTPException(403) on failure.
         """
-        user_identifier = payload.sub
-        log_extra = {"user_sub": user_identifier, "required_roles": list(required_roles_set)}
+        labeler_identifier = payload.sub
+        log_extra = {"user_sub": labeler_identifier, "required_roles": list(required_roles_set)}
 
         # 1. Check for Superuser Bypass (if enabled)
         is_superuser = False
@@ -72,7 +72,7 @@ def require_permission(
             #    is_superuser = current_user.is_superuser
 
             if is_superuser:
-                logger.debug(f"Superuser bypass: Access granted for '{user_identifier}'.", extra=log_extra)
+                logger.debug(f"Superuser bypass: Access granted for '{labeler_identifier}'.", extra=log_extra)
                 return payload # Superuser automatically passes
 
         # 2. Check Required Roles (typically from JWT 'roles' claim)
@@ -84,19 +84,19 @@ def require_permission(
             if not required_roles_set.issubset(user_roles_set):
                 missing_roles = required_roles_set - user_roles_set
                 error_detail = f"Insufficient permissions. Missing required role(s): {', '.join(sorted(missing_roles))}"
-                logger.warning(f"Permission denied for '{user_identifier}': {error_detail}", extra=log_extra)
+                logger.warning(f"Permission denied for '{labeler_identifier}': {error_detail}", extra=log_extra)
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail=error_detail
                 )
-            logger.debug(f"Role check passed for '{user_identifier}'.", extra=log_extra)
+            logger.debug(f"Role check passed for '{labeler_identifier}'.", extra=log_extra)
 
         # 3. Check Specific Permissions (Example: if using DB-based permissions)
         # ... (logic remains the same as previous answer) ...
 
 
         # If all checks pass, return the payload (or user object)
-        logger.debug(f"All permission checks passed for '{user_identifier}'. Access granted.", extra=log_extra)
+        logger.debug(f"All permission checks passed for '{labeler_identifier}'. Access granted.", extra=log_extra)
         # Change return value if returning current_user instead of payload
         return payload
 

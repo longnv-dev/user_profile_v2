@@ -5,16 +5,16 @@ Extends common UnitOfWork with user_profile-specific repositories.
 
 from common.db import AsyncSessionManager, UnitOfWork as BaseUnitOfWork
 from user_profile.config import get_settings
-from user_profile.infrastructure.repositories.batch_repository import BatchRepository
-from user_profile.infrastructure.repositories.eligible_labeler_repository import (
-    EligibleLabelerRepository,
-)
-from user_profile.infrastructure.repositories.labeler_profile_repository import (
-    LabelerProfileRepository,
-)
+from user_profile.infrastructure.repositories.labeler_repository import LabelerRepository
+# from user_profile.infrastructure.repositories.eligible_labeler_repository import (
+#     EligibleLabelerRepository,
+# )
+# from user_profile.infrastructure.repositories.labeler_profile_repository import (
+#     LabelerProfileRepository,
+# )
 
 
-class user_profileUnitOfWork(BaseUnitOfWork):
+class UserProfileUnitOfWork(BaseUnitOfWork):
     """user_profile Service Unit of Work.
 
     Extends common UnitOfWork with service-specific repositories.
@@ -27,13 +27,13 @@ class user_profileUnitOfWork(BaseUnitOfWork):
                 await uow.batches.update(batch, {...})
     """
 
-    batches: BatchRepository
-    labeler_profiles: LabelerProfileRepository
-    eligible_labelers: EligibleLabelerRepository
+    labelers: LabelerRepository
+    # labeler_profiles: LabelerProfileRepository
+    # eligible_labelers: EligibleLabelerRepository
 
     async def _init_repositories(self) -> None:
         """Initialize repositories with session."""
-        self.batches = BatchRepository(self._session)
+        self.labelers = LabelerRepository(self._session)
         # self.labeler_profiles = LabelerProfileRepository(self._session)
         # self.eligible_labelers = EligibleLabelerRepository(self._session)
 
@@ -48,5 +48,5 @@ class UnitOfWorkFactory:
         self._session_manager = session_manager
 
     def create(self):
-        return user_profileUnitOfWork(self._session_manager)
+        return UserProfileUnitOfWork(self._session_manager)
 

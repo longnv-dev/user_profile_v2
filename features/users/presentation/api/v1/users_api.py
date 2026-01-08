@@ -77,21 +77,21 @@ async def list_users_endpoint(user_repo: UserRepo, skip: int = Query(0, ge=0), l
     try: return await ListUsersUseCase(user_repo).execute(skip=skip, limit=limit) # Pass user_repo
     except Exception as e: logger.exception("API Error list users"); raise HTTPException(500, "Failed list users")
 
-@router.get("/{user_id}", response_model=UserBaseSchema, summary="Get User by ID", dependencies=[AllowAnyAuthenticated])
-async def get_user_endpoint(user_id: UUID, user_repo: UserRepo, current_user_payload: Annotated[TokenPayload, AllowAnyAuthenticated]): # Inject payload để check quyền
+@router.get("/{labeler_id}", response_model=UserBaseSchema, summary="Get User by ID", dependencies=[AllowAnyAuthenticated])
+async def get_user_endpoint(labeler_id: UUID, user_repo: UserRepo, current_user_payload: Annotated[TokenPayload, AllowAnyAuthenticated]): # Inject payload để check quyền
     # Example permission: Allow admin or self
-    is_self = str(user_id) == current_user_payload.sub
+    is_self = str(labeler_id) == current_user_payload.sub
     is_admin_or_super = "admin" in current_user_payload.roles or "superuser" in current_user_payload.roles
     if not is_self and not is_admin_or_super:
         raise ForbiddenError("You do not have permission to view this user.")
-    try: return await GetUserUseCase(user_repo).execute(user_id) # Pass user_repo
+    try: return await GetUserUseCase(user_repo).execute(labeler_id) # Pass user_repo
     except NotFoundError as e: raise HTTPException(status.HTTP_404_NOT_FOUND, str(e.detail))
     except Exception as e: logger.exception("API Error get user"); raise HTTPException(500, "Failed get user")
 
-@router.put("/{user_id}", response_model=UserBaseSchema, summary="Update User", dependencies=[AllowAnyAuthenticated])
-async def update_user_endpoint(user_id: UUID, data: UserUpdateRequestSchema, user_repo: UserRepo, uow: UoW, current_user_payload: Annotated[TokenPayload, AllowAnyAuthenticated]):
+@router.put("/{labeler_id}", response_model=UserBaseSchema, summary="Update User", dependencies=[AllowAnyAuthenticated])
+async def update_user_endpoint(labeler_id: UUID, data: UserUpdateRequestSchema, user_repo: UserRepo, uow: UoW, current_user_payload: Annotated[TokenPayload, AllowAnyAuthenticated]):
     # Example permission: Allow admin/superuser or self
-    is_self = str(user_id) == current_user_payload.sub
+    is_self = str(labeler_id) == current_user_payload.sub
     is_admin_or_super = "admin" in current_user_payload.roles or "superuser" in current_user_payload.roles
     if not is_self and not is_admin_or_super:
         raise ForbiddenError("You do not have permission to update this user.")
@@ -105,14 +105,14 @@ async def update_user_endpoint(user_id: UUID, data: UserUpdateRequestSchema, use
 
     if not update_payload: raise HTTPException(status.HTTP_400_BAD_REQUEST, "No allowed update fields provided.")
 
-    try: return await UpdateUserUseCase(user_repo, uow).execute(user_id, update_payload) # Pass user_repo
+    try: return await UpdateUserUseCase(user_repo, uow).execute(labeler_id, update_payload) # Pass user_repo
     except NotFoundError as e: raise HTTPException(status.HTTP_404_NOT_FOUND, str(e.detail))
     except (ConflictError, UnprocessableEntityError) as e: raise HTTPException(e.status_code, str(e.detail))
     except Exception as e: logger.exception("API Error update user"); raise HTTPException(500, "Failed update user")
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete User", dependencies=[RequireSuperuser])
-async def delete_user_endpoint(user_id: UUID, user_repo: UserRepo, uow: UoW):
-    try: await DeleteUserUseCase(user_repo, uow).execute(user_id) # Pass user_repo
+@router.delete("/{labeler_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete User", dependencies=[RequireSuperuser])
+async def delete_user_endpoint(labeler_id: UUID, user_repo: UserRepo, uow: UoW):
+    try: await DeleteUserUseCase(user_repo, uow).execute(labeler_id) # Pass user_repo
     except NotFoundError as e: raise HTTPException(status.HTTP_404_NOT_FOUND, str(e.detail))
     except Exception as e: logger.exception("API Error delete user"); raise HTTPException(500, "Failed delete user")
 

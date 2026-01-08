@@ -7,20 +7,15 @@ import asyncio
 import signal
 import sys
 
-from assignment.application.commands.create_batch import CreateBatchHandler
-from assignment.application.commands.requeue_batch import RequeueBatchHandler
-from assignment.application.event_handlers.prelabel_completed_handler import (
-    PrelabelCompletedHandler,
+from user_profile.application.commands.create_profile import CreateProfileHandler
+
+
+from user_profile.application.event_handlers.created_labeler import (
+    CreatedLabelerHandler
 )
-from assignment.application.event_handlers.quality_rejected_handler import (
-    QualityRejectedHandler,
-)
-from assignment.config import get_settings
-from assignment.domain.services.pricing_calculator import PricingCalculator
-from assignment.domain.services.priority_calculator import PriorityCalculator
-from assignment.domain.services.routing_engine import RoutingEngine
-from assignment.infrastructure.messaging.consumer import KafkaEventConsumer
-from assignment.infrastructure.uow import UnitOfWorkFactory
+from user_profile.config import get_settings
+from user_profile.infrastructure.messaging.consumer import KafkaEventConsumer
+from user_profile.infrastructure.uow import UnitOfWorkFactory
 
 
 async def main() -> None:
@@ -33,25 +28,20 @@ async def main() -> None:
 
     # Setup handlers (simplified - in production use DI container)
     async with uow_factory.create() as uow:
-        create_batch_handler = CreateBatchHandler(
-            uow=uow,
-            priority_calculator=PriorityCalculator(),
-            pricing_calculator=PricingCalculator(),
-            routing_engine=RoutingEngine(),
+        create_profile_handler = CreateProfileHandler(
+            uow=uow
         )
-        requeue_handler = RequeueBatchHandler(uow=uow)
 
-        prelabel_handler = PrelabelCompletedHandler(create_batch_handler)
-        quality_handler = QualityRejectedHandler(requeue_handler)
+        created_labeler_handler = CreatedLabelerHandler(create_profile_handler)
 
         # Register handlers
-        consumer.register_handler(
-            "BatchAccepted",
-            prelabel_handler.handle,
-        )
+        # consumer.register_handler(
+        #     "BatchAccepted",
+        #     prelabel_handler.handle,
+        # )
         consumer.register_handler(
             "UserRegistered",
-            quality_handler.handle,
+            created_labeler_handler.handle,
         )
 
         # Start consuming

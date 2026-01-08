@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 @dataclass
 class LabelerRating:
     id: UUID = field(default_factory=uuid4)
-    user_id: UUID = field(default_factory=uuid4)
+    labeler_id: UUID = field(default_factory=uuid4)
     current:int = 0
     total_batches_completed: int = 0
     average_quality_score: float = 0.0
@@ -18,7 +18,7 @@ class LabelerRating:
     @classmethod
     def create(
         cls,
-        user_id: UUID
+        labeler_id: UUID
     ) -> "LabelerRating":
         """Factory method to create a new assignment.
 
@@ -32,7 +32,7 @@ class LabelerRating:
         """
         return cls(
             id=uuid4(),
-            user_id=user_id,
+            labeler_id=labeler_id,
             current = 0,
             total_batches_completed = 0,
             average_quality_score = 0.0

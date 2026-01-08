@@ -35,6 +35,6 @@ class CreateUserUseCase:
                 await self._repository._db.refresh(new_db_user)
             created_entity = await self._repository._map_model_to_entity(new_db_user)
             if not created_entity: raise Exception("Internal error mapping created user.")
-            logger.info("User created successfully", extra={"user_id": str(created_entity.id)})
+            logger.info("User created successfully", extra={"labeler_id": str(created_entity.id)})
             return created_entity
         except Exception as e: logger.error(f"Error during user persistence: {e}", exc_info=True); raise Exception("Could not save user.") from e

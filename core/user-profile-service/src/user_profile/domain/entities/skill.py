@@ -13,7 +13,7 @@ from user_profile.domain.value_objects.money import Money
 @dataclass
 class LabelerSkill:
     id: UUID = field(default_factory=uuid4)    
-    user_id: UUID = field(default_factory=uuid4)
+    labeler_id: UUID = field(default_factory=uuid4)
     type: SkillType
     value:str = ""
     proficiency: Proficiency = Proficiency.BEGINNER
@@ -24,7 +24,7 @@ class LabelerSkill:
     @classmethod
     def create(
         cls,
-        user_id: UUID,
+        labeler_id: UUID,
         type: SkillType,
         value: str,
         proficiency: Proficiency,
@@ -46,7 +46,7 @@ class LabelerSkill:
             verified_at = datetime.now()
         return cls(
             id=uuid4(),
-            user_id = user_id,
+            labeler_id = labeler_id,
             type = type,
             value = value,
             proficiency = proficiency,

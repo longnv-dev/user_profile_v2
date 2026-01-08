@@ -96,7 +96,7 @@ class Labeler:
             user_id = user_id,
             status = ProfileStatus.INACTIVATE
         )
-        profile = LabelerProfile.create(user_id = user_id, 
+        profile = LabelerProfile.create(labeler_id = labeler.id, 
                                         full_name = full_name,
                                         country = country,
                                         language=language
@@ -104,7 +104,7 @@ class Labeler:
         labeler.profile = profile
         labeler._add_event(
             ProfileCreated(
-                user_id = user_id,
+                labeler_id = labeler.id,
                 full_name = full_name,
                 country = country,
                 language = language,
@@ -113,7 +113,7 @@ class Labeler:
         )
         return labeler
 
-    def update_profile(
+    def add_or_update_profile(
         self,
         full_name: str = "",
         country: str = "",
@@ -138,31 +138,42 @@ class Labeler:
         Returns:
             New Batch instance with BatchCreated event.
         """
-        is_change = False
-        if full_name:
-            self.profile.full_name = full_name
-            is_change = True
-        if country:
-            self.profile.country = country
-            is_change = True
-        if language:
-            self.profile.language = language
-            is_change = True
-        if bio: 
-            self.profile.bio = bio
-            is_change = True
-        if avatar_url: 
-            self.profile.avatar_url = avatar_url
-            is_change = True
-        if _timezone: 
-            self.profile._timezone = _timezone
-            is_change = True
-        if is_change:                                        
-            self.profile.updated_at=datetime.now(timezone.utc)
+        if self.profile is None:
+            self.profile = LabelerProfile.create(
+                                                labeler_id = self.id,
+                                                full_name = full_name,
+                                                country = country,
+                                                bio = bio,
+                                                avatar_url = avatar_url,
+                                                language = language,
+                                                timezone = timezone
+                                            )
+        else:
+            is_change = False
+            if full_name:
+                self.profile.full_name = full_name
+                is_change = True
+            if country:
+                self.profile.country = country
+                is_change = True
+            if language:
+                self.profile.language = language
+                is_change = True
+            if bio: 
+                self.profile.bio = bio
+                is_change = True
+            if avatar_url: 
+                self.profile.avatar_url = avatar_url
+                is_change = True
+            if _timezone: 
+                self.profile._timezone = _timezone
+                is_change = True
+            if is_change:                                        
+                self.profile.updated_at=datetime.now(timezone.utc)
 
         # self._add_event(
         #     ProfileUpdated(
-        #         changed_fields = user_id,
+        #         changed_fields = labeler_id,
         #     )
         # )
         # return labeler

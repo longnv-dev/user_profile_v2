@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 class LabelerSkillModel(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "labeler_skill"
 
-    user_id: Mapped[UUID] = mapped_column(
+    labeler_id: Mapped[UUID] = mapped_column(
         UUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
         nullable=False,

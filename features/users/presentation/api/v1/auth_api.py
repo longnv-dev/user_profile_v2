@@ -43,18 +43,18 @@ async def login_for_access_token_endpoint(form_data: Annotated[OAuth2PasswordReq
 
     claims = {"roles": user.roles, "is_superuser": user.is_superuser}
     access_token = create_access_token(subject=str(user.id), custom_claims=claims)
-    logger.info("Access token generated", extra={"user_id": str(user.id)})
+    logger.info("Access token generated", extra={"labeler_id": str(user.id)})
     return TokenResponse(access_token=access_token, token_type="bearer")
 
 @router.get("/me", response_model=UserBaseSchema, summary="Get Current User")
 # ---> SỬA: Inject repo dùng AuthUserRepo (có thể dùng chung với UserRepo)
 async def read_users_me_endpoint(payload: Annotated[TokenPayload, Depends(get_token_payload)], repo: AuthUserRepo):
-    user_id_str = payload.sub
-    logger.info("Fetching current user (/me)", extra={"user_id": user_id_str})
+    labeler_id_str = payload.sub
+    logger.info("Fetching current user (/me)", extra={"labeler_id": labeler_id_str})
     # GetUserUseCase cần BaseRepositoryInterface, repo (UserRepository) là implementation nên OK
     get_use_case = GetUserUseCase(repository=repo)
-    try: user_id = UUID(user_id_str); return await get_use_case.execute(user_id)
-    except (ValueError, TypeError): logger.warning(f"Invalid UUID format in token sub: {user_id_str}"); raise HTTPException(status.HTTP_404_NOT_FOUND, "Current user not found.")
-    except NotFoundError: logger.warning(f"User from token not found: {user_id_str}"); raise HTTPException(status.HTTP_404_NOT_FOUND, "Current user not found.")
+    try: labeler_id = UUID(labeler_id_str); return await get_use_case.execute(labeler_id)
+    except (ValueError, TypeError): logger.warning(f"Invalid UUID format in token sub: {labeler_id_str}"); raise HTTPException(status.HTTP_404_NOT_FOUND, "Current user not found.")
+    except NotFoundError: logger.warning(f"User from token not found: {labeler_id_str}"); raise HTTPException(status.HTTP_404_NOT_FOUND, "Current user not found.")
     except Exception as e: logger.exception("Error fetching current user"); raise HTTPException(500, "Error retrieving user info.")
 

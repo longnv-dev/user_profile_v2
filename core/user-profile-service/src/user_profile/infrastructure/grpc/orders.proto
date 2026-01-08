@@ -27,7 +27,7 @@ message OrderItem {
 
 message Order {
   string id = 1; // UUID or string ID
-  string user_id = 2; // ID of the user who placed the order
+  string labeler_id = 2; // ID of the user who placed the order
   repeated OrderItem items = 3; // List of items in the order
   string total_amount = 4; // e.g., "123.45" (calculated server-side)
   string currency_code = 5; // e.g., "USD", "EUR"
@@ -38,7 +38,7 @@ message Order {
 }
 
 message CreateOrderRequest {
-  string user_id = 1;
+  string labeler_id = 1;
   message ItemInput { string product_id = 1; int32 quantity = 2; }
   repeated ItemInput items = 2;
   string currency_code = 3; // Currency for the order
@@ -50,7 +50,7 @@ message GetOrderRequest { string id = 1; }
 message OrderResponse { Order order = 1; }
 
 message ListOrdersRequest {
-  optional string user_id = 1;
+  optional string labeler_id = 1;
   optional string status = 2;
   int32 page_size = 10;
   string page_token = 11;

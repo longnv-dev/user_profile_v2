@@ -12,7 +12,7 @@ from user_profile.domain.value_objects.enum import SkillType, Proficiency, Profi
 class ProfileCreated(DomainEvent):
     """Published when a new batch is created from ProfileCreated."""
 
-    user_id: str
+    labeler_id: str
     full_name: str
     country: str
     language: str
@@ -34,14 +34,14 @@ class Skill():
 class SkillVerified(DomainEvent):
     """Published when a labeler is accepted a skill"""
 
-    user_id: str
+    labeler_id: str
     skill: Skill
 
 
 class RatingUpdated(DomainEvent):
     """Published when labeler is updated rating"""
 
-    user_id: str
+    labeler_id: str
     old_rating: int
     new_rating: int
     delta: float
@@ -51,6 +51,6 @@ class RatingUpdated(DomainEvent):
 class LabelerSuspended(DomainEvent):
     """Published when batch Labeler is suspended."""
 
-    user_id: str
+    labeler_id: str
     reason: str  # TIMEOUT | MANUAL | SYSTEM
     suspended_at: str

@@ -238,7 +238,7 @@ Query:
 
 Response:
   candidates:
-    - user_id: uuid
+    - labeler_id: uuid
       current_rating: integer
       active_batches: integer
       matching_skills_count: integer

@@ -1,7 +1,6 @@
-from .uow import AbstractUnitOfWork, UnitOfWork, AsyncUnitOfWork
+from .uow import UnitOfWorkFactory, UserProfileUnitOfWork
 
 __all__ = [
-    "AbstractUnitOfWork",
-    "UnitOfWork",
-    "AsyncUnitOfWork",
+    "UnitOfWorkFactory",
+    "UserProfileUnitOfWork"
 ]

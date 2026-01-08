@@ -16,10 +16,10 @@ class AuthenticateUserUseCase:
         # Use specific repo methods
         db_user = await self._user_repository.get_db_user_by_email(identifier) or await self._user_repository.get_db_user_by_username(identifier)
         if not db_user: logger.warning("Auth failed: User not found", extra=log_extra); raise UnauthorizedError("Incorrect username or password")
-        if not self._password_hasher.verify_password(password, db_user.hashed_password): logger.warning("Auth failed: Invalid password", extra={"user_id": str(db_user.id)}); raise UnauthorizedError("Incorrect username or password")
-        if not db_user.is_active: logger.warning("Auth failed: User inactive", extra={"user_id": str(db_user.id)}); raise UnauthorizedError("User account is inactive.")
+        if not self._password_hasher.verify_password(password, db_user.hashed_password): logger.warning("Auth failed: Invalid password", extra={"labeler_id": str(db_user.id)}); raise UnauthorizedError("Incorrect username or password")
+        if not db_user.is_active: logger.warning("Auth failed: User inactive", extra={"labeler_id": str(db_user.id)}); raise UnauthorizedError("User account is inactive.")
         # Map to entity for return
         authenticated_entity = await self._user_repository._map_model_to_entity(db_user) # Should be self._user_repository
-        if not authenticated_entity: logger.error("Failed map authenticated user", extra={"user_id": str(db_user.id)}); raise Exception("Internal auth error.")
-        logger.info("User authenticated successfully", extra={"user_id": str(db_user.id)})
+        if not authenticated_entity: logger.error("Failed map authenticated user", extra={"labeler_id": str(db_user.id)}); raise Exception("Internal auth error.")
+        logger.info("User authenticated successfully", extra={"labeler_id": str(db_user.id)})
         return authenticated_entity

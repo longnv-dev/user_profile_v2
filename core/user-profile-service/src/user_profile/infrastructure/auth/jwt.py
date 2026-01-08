@@ -183,20 +183,20 @@ async def get_token_payload(
 #     payload: Annotated[TokenPayload, Depends(get_token_payload)],
 #     user_repo: UserRepoForAuth,
 # ) -> UserEntity:
-#     user_identifier = payload.sub
-#     logger.debug(f"Attempting to fetch current user for sub: {user_identifier}")
+#     labeler_identifier = payload.sub
+#     logger.debug(f"Attempting to fetch current user for sub: {labeler_identifier}")
 #     try:
-#         user_id = UUID(user_identifier)
-#         user = await user_repo.get_by_id(user_id) # Use specific repo method if needed
+#         labeler_id = UUID(labeler_identifier)
+#         user = await user_repo.get_by_id(labeler_id) # Use specific repo method if needed
 #     except (ValueError, TypeError):
-#          logger.error(f"Token subject '{user_identifier}' is not a valid UUID.")
+#          logger.error(f"Token subject '{labeler_identifier}' is not a valid UUID.")
 #          raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid user identifier in token.")
 #     except Exception as e:
-#          logger.exception(f"Error fetching user {user_identifier} from repository: {e}")
+#          logger.exception(f"Error fetching user {labeler_identifier} from repository: {e}")
 #          raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Error retrieving user information.")
 #
 #     if user is None:
-#         logger.warning(f"User not found for token subject: {user_identifier}")
+#         logger.warning(f"User not found for token subject: {labeler_identifier}")
 #         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User associated with token not found.")
 #
 #     logger.debug(f"Current user resolved: {user.username} (ID: {user.id})")

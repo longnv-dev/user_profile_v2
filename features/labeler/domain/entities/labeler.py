@@ -22,7 +22,7 @@ class Labeler(BaseModel):
     )
 
     id: UUID
-    user_id: UUID
+    labeler_id: UUID
 
     profile: Profile | None = None
     skills: List[Skill] = Field(default_factory=list)

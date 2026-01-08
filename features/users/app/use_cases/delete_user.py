@@ -10,15 +10,15 @@ class DeleteUserUseCase:
      # ---> SỬA: Dùng interface cho repo type hint
     def __init__(self, repository: BaseRepositoryInterface[Any, Any], uow: AbstractUnitOfWork):
         self._repository = repository; self._uow = uow
-    async def execute(self, user_id: UUID) -> bool:
-        log_extra = {"user_id": str(user_id)}
+    async def execute(self, labeler_id: UUID) -> bool:
+        log_extra = {"labeler_id": str(labeler_id)}
         logger.info(f"Executing DeleteUserUseCase", extra=log_extra)
         try:
              async with self._uow:
-                 deleted = await self._repository.delete(user_id)
+                 deleted = await self._repository.delete(labeler_id)
                  if not deleted: logger.warning(f"User not found for deletion", extra=log_extra); raise NotFoundError("User not found")
                  await self._uow.commit()
              logger.info(f"User deleted successfully", extra=log_extra)
              return True
         except NotFoundError: raise
-        except Exception as e: logger.error(f"Error deleting user {user_id}: {e}", exc_info=True); raise Exception("Could not delete user.") from e
+        except Exception as e: logger.error(f"Error deleting user {labeler_id}: {e}", exc_info=True); raise Exception("Could not delete user.") from e
