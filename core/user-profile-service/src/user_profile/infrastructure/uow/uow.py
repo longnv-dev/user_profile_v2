@@ -20,7 +20,7 @@ class UserProfileUnitOfWork(BaseUnitOfWork):
     Extends common UnitOfWork with service-specific repositories.
 
     Usage:
-        async with user_profileUnitOfWork(session_manager) as uow:
+        async with UserProfileUnitOfWork(session_manager) as uow:
             async with uow.transaction():
                 batch = await uow.batches.get(batch_id)
                 batch.status = "CLAIMED"

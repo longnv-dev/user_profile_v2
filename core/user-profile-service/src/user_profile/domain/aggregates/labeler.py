@@ -74,7 +74,10 @@ class Labeler:
         user_id: UUID,
         full_name: str = "",
         country: str = "",
-        language: str = ""
+        language: str = "",
+        bio: str = "",
+        avatar_url : str= "",
+        _timezone: str = "UTC"
     ) -> "Labeler":
         """Factory method to create a new batch.
 
@@ -96,10 +99,13 @@ class Labeler:
             user_id = user_id,
             status = ProfileStatus.INACTIVATE
         )
-        profile = LabelerProfile.create(labeler_id = labeler.id, 
+        profile = LabelerProfile.create(labeler_id = self.id,
                                         full_name = full_name,
                                         country = country,
-                                        language=language
+                                        bio = bio,
+                                        avatar_url = avatar_url,
+                                        language = language,
+                                        timezone = timezone
                                         )
         labeler.profile = profile
         labeler._add_event(

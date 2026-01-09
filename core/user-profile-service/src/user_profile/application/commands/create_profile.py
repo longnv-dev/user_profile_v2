@@ -13,9 +13,9 @@ from user_profile.infrastructure.uow import UserProfileUnitOfWork as UnitOfWork
 
 
 @dataclass
-class CreateProfileCommand:
+class ProfileCommand:
     """Command to create a new batch."""
-    labeler_id: UUID
+    user_id: UUID
     full_name: str
     country: str
     language: str | None = None
@@ -24,7 +24,7 @@ class CreateProfileCommand:
     timezone: str | None = None
 
 
-class CreateProfileHandler:
+class CreateOrUpdateProfileHandler:
     """Handler for CreateProfileCommand."""
 
     def __init__(
@@ -34,7 +34,7 @@ class CreateProfileHandler:
         """Initialize handler with domain services."""
         self._uow = uow
 
-    async def handle(self, command: CreateProfileCommand) -> UUID:
+    async def handle(self, command: ProfileCommand) -> UUID:
         """Execute the create profile command.
 
         Idempotent: If labeler None
@@ -46,13 +46,23 @@ class CreateProfileHandler:
             Created (or existing) profile ID if labeler exist
         """
         # 1. Idempotency check
-        existing = await self._uow.labelers.get(command.labeler_id)
-        profile_id = None
-        if existing:
+        existing = await self._uow.labelers.get(command.user_id)
+        if not existing:
+            labeler = Labeler.create(  
+                                    user_id = command.user_id,
+                                    full_name = command.full_name,
+                                    country = command.country,
+                                    bio = command.bio,
+                                    avatar_url = command.avatar_url,
+                                    language = command.language,
+                                    timezone = command.timezone
+                                    )
+            await self._uow.labelers.save(labeler)
+            await self._uow.labelers.save_profile(labeler)
+            
+        else:
             labeler = existing
-            if labeler.profile:
-                profile_id = labeler.profile.id
-            else:
+            if not labeler.profile:
                 labeler.add_or_update_profile(
                                         labeler_id = command.id,
                                         full_name = command.full_name,
@@ -63,5 +73,4 @@ class CreateProfileHandler:
                                         timezone = command.timezone
                                     )
                 await self._uow.labelers.save_profile(labeler)
-                profile_id = labeler.profile.id
-        return profile_id
+        return labeler.id

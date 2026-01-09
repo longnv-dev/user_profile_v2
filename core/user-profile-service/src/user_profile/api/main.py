@@ -28,9 +28,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Initialize connections using common library
     session_manager = AsyncSessionManager(settings.db)
     redis_client = RedisClient(settings.redis)
+    uow_factory = UnitOfWorkFactory(session_manager)        
 
     # Store in app state
     app.state.session_manager = session_manager
+    app.state.uow_factory = uow_factory
     app.state.redis_client = redis_client
 
     yield

@@ -7,7 +7,7 @@ import asyncio
 import signal
 import sys
 
-from user_profile.application.commands.create_profile import CreateProfileHandler
+from user_profile.application.commands.create_profile import CreateOrUpdateProfileHandler
 
 
 from user_profile.application.event_handlers.created_labeler import (
@@ -23,12 +23,13 @@ async def main() -> None:
     settings = get_settings()
 
     # Initialize dependencies
-    uow_factory = UnitOfWorkFactory(settings.db)
+    session_manager = AsyncSessionManager(settings.db)
+    uow_factory = UnitOfWorkFactory(session_manager)
     consumer = KafkaEventConsumer(settings.kafka)
 
     # Setup handlers (simplified - in production use DI container)
     async with uow_factory.create() as uow:
-        create_profile_handler = CreateProfileHandler(
+        create_profile_handler = CreateOrUpdateProfileHandler(
             uow=uow
         )
 

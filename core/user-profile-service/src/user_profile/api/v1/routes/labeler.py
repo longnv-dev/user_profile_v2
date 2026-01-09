@@ -6,91 +6,36 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from assignment.exceptions import (
-    BatchAlreadyClaimedError,
-    BatchNotAvailableError,
-    BatchNotFoundError,
-    InvalidStateTransitionError,
-    LabelerCapacityExceededError,
-    LockAcquisitionError,
-    SkillMismatchError,
-)
+from user_profile.application.commands.create_profile import CreateOrUpdateProfileHandler
 
-router = APIRouter(prefix="/batches")
+
+# from assignment.exceptions import (
+#     BatchAlreadyClaimedError,
+#     BatchNotAvailableError,
+#     BatchNotFoundError,
+#     InvalidStateTransitionError,
+#     LabelerCapacityExceededError,
+#     LockAcquisitionError,
+#     SkillMismatchError,
+# )
+from user_profile.infrastructure.uow import UnitOfWorkFactory
+router = APIRouter(prefix="/labeler")
 
 
 # Request/Response schemas
-class ClaimBatchRequest(BaseModel):
-    """Request to claim a batch."""
-
+class CreateLabelerRequest(BaseModel):
+    """Request to create a account."""
+    user_id: UUID
+    full_name: str
+    country: str
+    language: str | None = None
+    bio: str | None = None
+    avatar_url: str | None = None
+    timezone: str | None = None
+# Request/Response schemas
+class CreateLabelerResponse(BaseModel):
+    """Request to create a account."""
     labeler_id: UUID
-
-
-class ClaimBatchResponse(BaseModel):
-    """Response after claiming a batch."""
-
-    batch_id: UUID
-    status: str = "CLAIMED"
-    message: str = "Batch claimed successfully"
-
-
-class LockBatchRequest(BaseModel):
-    """Request to lock a batch for active work."""
-
-    labeler_id: UUID
-    duration_hours: int = Field(default=4, ge=1, le=8)
-
-
-class LockBatchResponse(BaseModel):
-    """Response after locking a batch."""
-
-    batch_id: UUID
-    status: str = "LOCKED"
-    locked_until: datetime
-
-
-class SubmitBatchRequest(BaseModel):
-    """Request to submit a completed batch."""
-
-    labeler_id: UUID
-
-
-class SubmitBatchResponse(BaseModel):
-    """Response after submitting a batch."""
-
-    batch_id: UUID
-    status: str = "SUBMITTED"
-    earning_amount: float
-    earning_currency: str
-
-
-class UpdateProgressRequest(BaseModel):
-    """Request to update batch progress."""
-
-    labeler_id: UUID
-    completed_task_count: int = Field(ge=0)
-
-
-class UpdateProgressResponse(BaseModel):
-    """Response after updating progress."""
-
-    batch_id: UUID
-    progress_percentage: float
-    remaining_tasks: int
-
-
-class UnlockBatchRequest(BaseModel):
-    """Request to unlock a batch."""
-
-    reason: str = "MANUAL"
-
-
-class UnlockBatchResponse(BaseModel):
-    """Response after unlocking a batch."""
-
-    batch_id: UUID
-    unlocked: bool
-    message: str
 
 
 class BatchDetailResponse(BaseModel):
@@ -139,76 +84,57 @@ async def get_batch(batch_id: UUID) -> BatchDetailResponse:
     )
 
 
-@router.post("/{batch_id}/claim", response_model=ClaimBatchResponse)
-async def claim_batch(
-    batch_id: UUID,
-    request: ClaimBatchRequest,
-) -> ClaimBatchResponse:
+@router.post("/create", response_model=CreateLabelerResponse)
+async def create_labeler(
+   payload: CreateLabelerRequest,
+) -> CreateLabelerResponse:
     """Claim a batch from the pool.
 
     TODO: Wire with actual command handler.
     """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented - wire handlers",
-    )
-
-
-@router.post("/{batch_id}/lock", response_model=LockBatchResponse)
-async def lock_batch(
-    batch_id: UUID,
-    request: LockBatchRequest,
-) -> LockBatchResponse:
-    """Lock batch for active work.
-
-    TODO: Wire with actual command handler.
-    """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented - wire handlers",
-    )
-
-
-@router.post("/{batch_id}/unlock", response_model=UnlockBatchResponse)
-async def unlock_batch(
-    batch_id: UUID,
-    request: UnlockBatchRequest,
-) -> UnlockBatchResponse:
-    """Unlock batch and return to pool.
+    async with uow_factory.create() as uow:
+        create_or_profile_handler = CreateOrUpdateProfileHandler(
+            uow=uow
+        )
+        command = ProfileCommand(
+            user_id=payload.user_id,
+            full_name=payload.full_name,
+            country=payload.country,
+            language=payload.language,
+            bio=payload.bio,
+            avatar_url=payload.avatar_url,
+            timezone=payload.timezone
+        )
+        labeler_id = await create_or_profile_handler.handle(command)
+    return CreateLabelerResponse(labeler_id = labeler_id)
+    # raise HTTPException(
+    #     status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    #     detail="Not implemented - wire handlers",
+    # )
+@router.post("/update_profile", response_model=CreateLabelerResponse)
+async def create_labeler(
+   payload: CreateLabelerRequest,
+) -> CreateLabelerResponse:
+    """Claim a batch from the pool.
 
     TODO: Wire with actual command handler.
     """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented - wire handlers",
-    )
-
-
-@router.post("/{batch_id}/submit", response_model=SubmitBatchResponse)
-async def submit_batch(
-    batch_id: UUID,
-    request: SubmitBatchRequest,
-) -> SubmitBatchResponse:
-    """Submit completed batch.
-
-    TODO: Wire with actual command handler.
-    """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented - wire handlers",
-    )
-
-
-@router.patch("/{batch_id}/progress", response_model=UpdateProgressResponse)
-async def update_progress(
-    batch_id: UUID,
-    request: UpdateProgressRequest,
-) -> UpdateProgressResponse:
-    """Update batch progress (checkpoint).
-
-    TODO: Wire with actual command handler.
-    """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented - wire handlers",
-    )
+    async with uow_factory.create() as uow:
+        create_or_profile_handler = CreateOrUpdateProfileHandler(
+            uow=uow
+        )
+        command = ProfileCommand(
+            user_id=payload.user_id,
+            full_name=payload.full_name,
+            country=payload.country,
+            language=payload.language,
+            bio=payload.bio,
+            avatar_url=payload.avatar_url,
+            timezone=payload.timezone
+        )
+        labeler_id = await create_or_profile_handler.handle(command)
+    return CreateLabelerResponse(labeler_id = labeler_id)
+    # raise HTTPException(
+    #     status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    #     detail="Not implemented - wire handlers",
+    # )

@@ -188,7 +188,7 @@ Rel_L(consumer, kafka, "Consumes events")
 classDiagram
     class Labeler {
         -id UUID
-        -labeler_id UUID
+        -user_id UUID
         -profile Profile 
         -skills list[Skill]
         -rating Rating
@@ -441,7 +441,7 @@ user-profile-service/
 | Event | Source | Topic | Handler | Description |
 |-------|--------|-------|---------|-------------|
 | `BatchAccepted` | Quality Assurance | `quality-assurance-events` | `UserProfileHandler` | Update elo labler when batch mark done |
-| `UserRegistered` | Init user | `quality-assurance-events` | `UserProfileHandler` | Update elo labler when batch mark done |
+| `UserRegistered` | Init user | `user-events` | `UserProfileHandler` | Update elo labler when batch mark done |
 
 
 ### 5.2 Events Published

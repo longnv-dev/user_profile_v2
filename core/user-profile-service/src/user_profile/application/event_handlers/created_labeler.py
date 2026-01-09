@@ -5,12 +5,12 @@ Consumes PrelabelCompleted events and creates batches.
 
 from typing import Any
 from uuid import UUID
-from user_profile.application.commands.create_profile import CreateProfileCommand, CreateProfileHandler
+from user_profile.application.commands.create_profile import ProfileCommand, CreateOrUpdateProfileHandler
 
 class CreatedLabelerHandler:
     """Handler for PrelabelCompleted events from Prelabel Service."""
 
-    def __init__(self, create_profile: CreateProfileHandler) -> None:
+    def __init__(self, create_profile: CreateOrUpdateProfileHandler) -> None:
         """Initialize with command handler."""
         self._create_profile = create_profile
 
@@ -24,8 +24,8 @@ class CreatedLabelerHandler:
             Created batch ID.
         """
         # Parse event data
-        command = CreateProfileCommand(
-            labeler_id=UUID(event_data["labeler_id"]),
+        command = ProfileCommand(
+            user_id=UUID(event_data["user_id"]),
             full_name=event_data.get("full_name", ""),
             country=event_data.get("country", ""),
             language=event_data.get("language", None),
@@ -33,6 +33,4 @@ class CreatedLabelerHandler:
             avatar_url=event_data.get("avatar_url", None),
             timezone=event_data.get("timezone", None),
         )
-
-
         return await self._create_profile.handle(command)
