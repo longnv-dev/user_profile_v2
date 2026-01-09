@@ -1,0 +1,63 @@
+[tool.poetry]
+name = "adlp-common"
+version = "0.3.0"
+description = "Common library for AI Data Labeling Platform microservices"
+authors = ["ADLP Team <team@adlp.dev>"]
+readme = "README.md"
+packages = [{include = "common", from = "src"}]
+license = "Proprietary"
+keywords = ["microservices", "fastapi", "kafka", "redis", "sqlalchemy", "opentelemetry"]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.109.0"
+pydantic = "^2.10.0"
+pydantic-settings = "^2.7.0"
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.36"}
+asyncpg = "^0.30.0"
+confluent-kafka = "^2.6.0"
+redis = {extras = ["hiredis"], version = "^5.2.0"}
+structlog = "^24.4.0"
+pyjwt = {extras = ["crypto"], version = "^2.10.0"}
+uuid6 = "^2024.7.10"
+httpx = "^0.28.0"
+# OpenTelemetry
+opentelemetry-api = "^1.29.0"
+opentelemetry-sdk = "^1.29.0"
+opentelemetry-instrumentation-fastapi = "^0.50b0"
+opentelemetry-instrumentation-sqlalchemy = "^0.50b0"
+opentelemetry-instrumentation-redis = "^0.50b0"
+opentelemetry-instrumentation-httpx = "^0.50b0"
+opentelemetry-exporter-otlp = "^1.29.0"
+# Prometheus metrics
+prometheus-client = "^0.20.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+pytest-cov = "^6.0.0"
+ruff = "^0.8.0"
+mypy = "^1.13.0"
+testcontainers = {extras = ["postgres", "redis", "kafka"], version = "^4.8.0"}
+factory-boy = "^3.3.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "ANN", "B", "C4", "SIM", "ASYNC"]
+ignore = ["ANN101", "ANN102", "ANN401"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

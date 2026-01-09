@@ -19,14 +19,14 @@ pydantic-settings = "^2.1.0"
 
 # Common package - provides Redis, Kafka, DB patterns, Auth, Logging, etc.
 # NOTE: This replaces individual dependencies for redis, structlog, otel, etc.
-adlp-common = { path = "../../common", develop = true }
+adlp-common = { path = "common", develop = true }
 
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
 pytest-asyncio = "^0.23.0"
 pytest-cov = "^4.1.0"
-httpx = "^0.26.0"
+httpx = "^0.28.0"
 testcontainers = "^3.7.1"
 factory-boy = "^3.3.0"
 mypy = "^1.8.0"

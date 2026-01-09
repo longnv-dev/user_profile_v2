@@ -8,9 +8,11 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.config import get_settings
+from user_profile.config import get_settings
 
 # Import all models here so Alembic can detect them
+from user_profile.infrastructure.database.model import *
+from common.db.base import Base  # noqa
 # from assignment.infrastructure.database.models import Base
 
 # this is the Alembic Config object
@@ -21,12 +23,13 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Add model's MetaData object here for 'autogenerate' support
-# target_metadata = Base.metadata
-target_metadata = None  # Will be set when models are created
+target_metadata = Base.metadata
+# target_metadata = None  # Will be set when models are created
 
 # Get database URL from settings
 settings = get_settings()
 config.set_main_option("sqlalchemy.url", settings.db.async_url)
+print(f"Using database URL: {settings.db.async_url}")
 
 
 def run_migrations_offline() -> None:

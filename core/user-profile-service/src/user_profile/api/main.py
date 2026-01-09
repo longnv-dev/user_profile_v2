@@ -15,7 +15,8 @@ from common.cache import RedisClient
 from common.db import AsyncSessionManager
 from common.logging import setup_logging, CorrelationIdMiddleware
 
-from user_profile.api.v1.routes import batches, health, pool
+from user_profile.api.v1.routes import health
+# batches, health, pool
 from user_profile.config import get_settings
 
 
@@ -76,8 +77,8 @@ def create_app() -> FastAPI:
 
     # Include routers
     app.include_router(health.router, tags=["health"])
-    app.include_router(batches.router, prefix=settings.API_PREFIX, tags=["batches"])
-    app.include_router(pool.router, prefix=settings.API_PREFIX, tags=["pool"])
+    # app.include_router(batches.router, prefix=settings.API_PREFIX, tags=["batches"])
+    # app.include_router(pool.router, prefix=settings.API_PREFIX, tags=["pool"])
 
     return app
 
