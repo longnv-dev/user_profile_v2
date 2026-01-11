@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from common.config import DatabaseSettings
+from common.db import Base
 
 
 class AsyncSessionManager:
@@ -63,6 +64,10 @@ class AsyncSessionManager:
     def session_factory(self) -> async_sessionmaker[AsyncSession]:
         """Get the session factory for direct use."""
         return self._session_factory
+    
+    async def create_tables(self) -> None:
+        async with self._engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)    
 
 
 # FastAPI Dependency

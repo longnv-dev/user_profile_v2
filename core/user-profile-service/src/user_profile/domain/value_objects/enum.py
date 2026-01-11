@@ -1,15 +1,17 @@
 from enum import Enum
 
 class ProfileStatus(str, Enum):
-    ACTIVATE = "activate"
-    INACTIVATE = "inactivate"
-    SUSPENDED = "supended"
+    UNKNOWN = "UNKNOWN"
+    ACTIVATE = "ACTIVATE"
+    INACTIVATE = "INACTIVATE"
+    SUSPENDED = "SUSPENDED"
 
 class SkillType(str, Enum):
-    LANGUAGE = 'language'
-    DOMAIN = 'domain'
-    TOOL = 'tool'
-    MODALITY = 'modality'
+    LANGUAGE = 'LANGUAGE'
+    DOMAIN = 'DOMAIN'
+    TOOL = 'TOOL'
+    MODALITY = 'MODALITY'
+    NONE = 'NONE'
 
 class RatingChangeReason(str, Enum):
     QUALITY_ACCEPTED = "QUALITY_ACCEPTED"

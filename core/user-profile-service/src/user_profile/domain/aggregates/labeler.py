@@ -5,7 +5,7 @@ Protects invariants and generates domain events.
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone as dttimezone
 from typing import Any
 from uuid import UUID
 
@@ -20,7 +20,8 @@ from user_profile.domain.entities.skill import LabelerSkill
 from user_profile.domain.entities.rating import LabelerRating
 from user_profile.domain.events import (
     ProfileCreated,
-    ProfileUpdated
+    ProfileUpdated,
+    SkillVerified
 )
 from user_profile.domain.value_objects.enum import  Proficiency, SkillType
 # from user_profile.domain.value_objects.batch_status import BatchStatus
@@ -30,11 +31,11 @@ from user_profile.domain.value_objects.enum import  Proficiency, SkillType
 # from user_profile.domain.value_objects.quality_tier import QualityTier
 # from user_profile.domain.value_objects.skills import Skills
 # from user_profile.domain.value_objects.unlock_reason import UnlockReason
-from user_profile.exceptions import (
-    BatchAlreadyClaimedError,
-    BatchNotAvailableError,
-    InvalidStateTransitionError,
-)
+# from user_profile.exceptions import (
+#     BatchAlreadyClaimedError,
+#     BatchNotAvailableError,
+#     InvalidStateTransitionError,
+# )
 
 
 @dataclass
@@ -53,18 +54,19 @@ class Labeler:
 
     # Identity
     id: UUID = field(default_factory=IDGenerator.next_uuid)
-    user_id: UUID 
+    user_id: UUID = field(default_factory=IDGenerator.next_uuid)
     
     # Metadata
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(dttimezone.utc))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(dttimezone.utc))
 
     # status
-    status: ProfileStatus
+    status: ProfileStatus = ProfileStatus.UNKNOWN
 
-    profile: LabelerProfile | None
-    skills: list[LabelerSkill] | None
-    rating: LabelerRating | None
+    profile: LabelerProfile | None = None
+    skills: dict[UUID, LabelerSkill]  = field(default_factory=dict)
+    rating: LabelerRating | None = None
+    default_skill: LabelerSkill | None = None
     # Domain events (to be published after persistence)
     _events: list[DomainEvent] = field(default_factory=list)
 
@@ -77,7 +79,7 @@ class Labeler:
         language: str = "",
         bio: str = "",
         avatar_url : str= "",
-        _timezone: str = "UTC"
+        timezone: str = "UTC"
     ) -> "Labeler":
         """Factory method to create a new batch.
 
@@ -97,9 +99,9 @@ class Labeler:
         """
         labeler = cls(
             user_id = user_id,
-            status = ProfileStatus.INACTIVATE
+            status = ProfileStatus.ACTIVATE
         )
-        profile = LabelerProfile.create(labeler_id = self.id,
+        profile = LabelerProfile.create(labeler_id = labeler.id,
                                         full_name = full_name,
                                         country = country,
                                         bio = bio,
@@ -108,15 +110,37 @@ class Labeler:
                                         timezone = timezone
                                         )
         labeler.profile = profile
+
         labeler._add_event(
             ProfileCreated(
-                labeler_id = labeler.id,
+                labeler_id = str(labeler.id),
                 full_name = full_name,
                 country = country,
                 language = language,
                 status = ProfileStatus.ACTIVATE
             )
         )
+        if language:
+            skill = LabelerSkill.create(labeler_id = labeler.id, 
+                                        type = SkillType.LANGUAGE,
+                                        value = language,
+                                        proficiency=Proficiency.EXPERT,
+                                        default_skill=True,
+                                        verified=True)
+            labeler.default_skill = skill
+            verified_by = '' if skill.verified_by is None else skill.verified_by
+            labeler._add_event(
+                SkillVerified(
+                            labeler_id = str(skill.labeler_id), 
+                            type = skill.type,
+                            value = skill.value,
+                            proficiency=skill.proficiency,
+                            default_skill=skill.default_skill,
+                            verified=skill.verified,
+                            verified_by = verified_by,
+                            verified_at = skill.verified_at.isoformat()
+                    )
+                )                
         return labeler
 
     def add_or_update_profile(
@@ -126,7 +150,7 @@ class Labeler:
         language: str = "",
         bio: str = "",
         avatar_url : str= "",
-        _timezone: str = "UTC"
+        timezone: str = "UTC"
     ):
         """Factory method to create a new batch.
 
@@ -154,6 +178,13 @@ class Labeler:
                                                 language = language,
                                                 timezone = timezone
                                             )
+            if language:
+                self.default_skill = LabelerSkill.create(labeler_id = self.id, 
+                                            type = SkillType.LANGUAGE,
+                                            value = language,
+                                            proficiency=Proficiency.EXPERT,
+                                            default_skill=True,
+                                            verified=True)
         else:
             is_change = False
             if full_name:
@@ -164,6 +195,30 @@ class Labeler:
                 is_change = True
             if language:
                 self.profile.language = language
+                print(self.default_skill)
+                if self.default_skill:
+                    self.default_skill.update(value = language)
+                else:
+                    self.default_skill = LabelerSkill.create(labeler_id = self.id, 
+                            type = SkillType.LANGUAGE,
+                            value = language,
+                            proficiency=Proficiency.EXPERT,
+                            default_skill=True,
+                            verified=True)
+                verified_by = '' if self.default_skill.verified_by is None else self.default_skill.verified_by
+                verified_at = verified_at if self.default_skill.verified_by else ""
+                self._add_event(
+                    SkillVerified(
+                                labeler_id = str(self.default_skill.labeler_id), 
+                                type = self.default_skill.type,
+                                value = self.default_skill.value,
+                                proficiency=self.default_skill.proficiency,
+                                default_skill=self.default_skill.default_skill,
+                                verified=self.default_skill.verified,
+                                verified_by = verified_by,
+                                verified_at = verified_at
+                        )
+                    ) 
                 is_change = True
             if bio: 
                 self.profile.bio = bio
@@ -171,11 +226,11 @@ class Labeler:
             if avatar_url: 
                 self.profile.avatar_url = avatar_url
                 is_change = True
-            if _timezone: 
-                self.profile._timezone = _timezone
+            if timezone: 
+                self.profile.timezone = timezone
                 is_change = True
             if is_change:                                        
-                self.profile.updated_at=datetime.now(timezone.utc)
+                self.profile.updated_at=datetime.now(dttimezone.utc)
 
         # self._add_event(
         #     ProfileUpdated(
@@ -184,10 +239,26 @@ class Labeler:
         # )
         # return labeler
     def add_skill(self, skill: LabelerSkill):
-        self.skills.append
+        self.skills.update({skill.id: skill})
 
-    def verify_skill(self, skill: LabelerSkill, user):
-        self.skill = skill
+    def verify_skill(self, skill_id: UUID, verified_by: UUID)->LabelerSkill:
+        skill = self.skills.get(skill_id)
+        skill.verified = True
+        skill.verified_at = datetime.now()
+        skill.verified_by = verified_by
+        self._add_event(
+            SkillVerified(
+                        labeler_id = str(skill.labeler_id), 
+                        type = skill.type,
+                        value = skill.value,
+                        proficiency=skill.proficiency,
+                        default_skill=skill.default_skill,
+                        verified=skill.verified,
+                        verified_by = verified_by,
+                        verified_at = skill.verified_at.isoformat()
+                )
+            )          
+        return skill
 
 
     def route_to(self, eligible_labeler_ids: list[UUID]) -> None:
@@ -196,232 +267,13 @@ class Labeler:
         Args:
             eligible_labeler_ids: List of labeler IDs eligible for this batch.
         """
-        self._add_event(
-            BatchRouted(
-                batch_id=self.id,
-                eligible_labeler_ids=[str(lid) for lid in eligible_labeler_ids],
-                routed_at=datetime.now(timezone.utc),
-            )
-        )
-
-    def claim(self, labeler_id: UUID) -> None:
-        """Claim batch for a labeler.
-
-        Args:
-            labeler_id: ID of the labeler claiming the batch.
-
-        Raises:
-            BatchNotAvailableError: If batch is not in QUEUED status.
-            BatchAlreadyClaimedError: If batch is already claimed.
-        """
-        if self.status != BatchStatus.QUEUED:
-            raise BatchNotAvailableError(self.id, self.status.value)
-
-        if self.assignment is not None:
-            raise BatchAlreadyClaimedError(self.id, self.assignment.labeler_id)
-
-        self.status = BatchStatus.CLAIMED
-        self.assignment = Assignment.create(
-            batch_id=self.id,
-            labeler_id=labeler_id,
-            earning_amount=self.earning_amount,
-        )
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        self._add_event(
-            BatchClaimed(
-                batch_id=self.id,
-                labeler_id=labeler_id,
-                claimed_at=self.assignment.claimed_at,
-            )
-        )
-
-    def lock(self, duration_hours: int = 4) -> datetime:
-        """Lock batch for active work.
-
-        Args:
-            duration_hours: Lock duration in hours (default 4).
-
-        Returns:
-            Lock expiration timestamp.
-
-        Raises:
-            InvalidStateTransitionError: If not in CLAIMED status.
-        """
-        if not self.status.can_transition_to(BatchStatus.LOCKED):
-            raise InvalidStateTransitionError(
-                self.id, self.status.value, BatchStatus.LOCKED.value
-            )
-
-        if self.status != BatchStatus.CLAIMED:
-            raise InvalidStateTransitionError(
-                self.id, self.status.value, BatchStatus.LOCKED.value
-            )
-
-        lock_until = datetime.now(timezone.utc) + timedelta(hours=duration_hours)
-        self.status = BatchStatus.LOCKED
-
-        if self.assignment:
-            self.assignment.lock(lock_until)
-
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        self._add_event(
-            BatchLocked(
-                batch_id=self.id,
-                labeler_id=self.assignment.labeler_id if self.assignment else None,
-                locked_at=datetime.now(timezone.utc),
-                locked_until=lock_until,
-            )
-        )
-
-        return lock_until
-
-    def unlock(self, reason: UnlockReason) -> bool:
-        """Unlock batch and return to pool.
-
-        Idempotent: Returns False if already unlocked (Gotcha: idempotency check).
-
-        Args:
-            reason: Why the batch is being unlocked.
-
-        Returns:
-            True if unlock was performed, False if already unlocked.
-        """
-        # Idempotency check - if not locked, already unlocked
-        if self.status != BatchStatus.LOCKED:
-            return False
-
-        previous_labeler_id = self.assignment.labeler_id if self.assignment else None
-        progress = self.progress_percentage
-
-        self.status = BatchStatus.QUEUED
-        self.assignment = None
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        self._add_event(
-            BatchUnlocked(
-                batch_id=self.id,
-                labeler_id=previous_labeler_id,
-                unlocked_at=datetime.now(timezone.utc),
-                reason=reason.value,
-                progress_percentage=progress,
-                completed_task_count=self.completed_task_count,
-                total_task_count=self.task_count,
-            )
-        )
-
-        return True
-
-    def submit(self) -> None:
-        """Submit batch after completion.
-
-        Raises:
-            InvalidStateTransitionError: If not in LOCKED status.
-        """
-        if self.status != BatchStatus.LOCKED:
-            raise InvalidStateTransitionError(
-                self.id, self.status.value, BatchStatus.SUBMITTED.value
-            )
-
-        self.status = BatchStatus.SUBMITTED
-        self.completed_task_count = self.task_count
-
-        if self.assignment:
-            self.assignment.submit()
-
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        self._add_event(
-            BatchSubmitted(
-                batch_id=self.id,
-                labeler_id=self.assignment.labeler_id if self.assignment else None,
-                submitted_at=datetime.now(timezone.utc),
-                task_count=self.task_count,
-                earning_amount=float(self.earning_amount.amount),
-                earning_currency=self.earning_amount.currency.value,
-                quality_tier=self.quality_tier.value,
-            )
-        )
-
-    def requeue(self, reason: str) -> None:
-        """Requeue batch after quality rejection.
-
-        IMPORTANT (Gotcha #1): Sets status to QUEUED, not REWORK.
-        Uses rejection_count for tracking.
-
-        Args:
-            reason: Rejection reason from quality review.
-        """
-        self.rejection_count += 1
-        self.rejection_reason = reason
-        self.status = BatchStatus.QUEUED  # NOT REWORK - Gotcha #1
-        self.assignment = None
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        # Events will be handled separately if needed
-
-    def expire(self) -> None:
-        """Mark batch as expired due to deadline.
-
-        Raises:
-            InvalidStateTransitionError: If already in terminal state.
-        """
-        if self.status.is_terminal:
-            raise InvalidStateTransitionError(
-                self.id, self.status.value, BatchStatus.EXPIRED.value
-            )
-
-        self.status = BatchStatus.EXPIRED
-        self.updated_at = datetime.now(timezone.utc)
-        self.version += 1
-
-        self._add_event(
-            BatchExpired(
-                batch_id=self.id,
-                deadline=self.deadline,
-                expired_at=datetime.now(timezone.utc),
-                last_status=self.status.value,
-                last_labeler_id=self.assignment.labeler_id if self.assignment else None,
-            )
-        )
-
-    def update_progress(self, completed_count: int) -> None:
-        """Update completed task count (checkpoint).
-        Args:
-            completed_count: Number of tasks completed.
-        """
-        old_count = self.completed_task_count
-        self.completed_task_count = min(completed_count, self.task_count)
-
-        if self.assignment:
-            self.assignment.update_progress(self.completed_task_count)
-
-        self.updated_at = datetime.now(timezone.utc)
-
-        if old_count != self.completed_task_count:
-            self._add_event(
-                ProgressUpdated(
-                    batch_id=self.id,
-                    labeler_id=self.assignment.labeler_id if self.assignment else None,
-                    completed_task_count=self.completed_task_count,
-                    total_task_count=self.task_count,
-                    progress_percentage=self.progress_percentage,
-                )
-            )
-
-    @property
-    def progress_percentage(self) -> float:
-        """Calculate progress percentage."""
-        if self.task_count == 0:
-            return 0.0
-        return round((self.completed_task_count / self.task_count) * 100, 2)
-
+        # self._add_event(
+        #     BatchRouted(
+        #         batch_id=self.id,
+        #         eligible_labeler_ids=[str(lid) for lid in eligible_labeler_ids],
+        #         routed_at=datetime.now(timezone.utc),
+        #     )
+        # )
     def _add_event(self, event: DomainEvent) -> None:
         """Add a domain event to be published."""
         self._events.append(event)

@@ -2,7 +2,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from uuid import uuid4, UUID
-from infrastructure.database.base_model import Base, UUIDType
+
 from user_profile.domain.value_objects.enum import  Proficiency, SkillType
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
@@ -13,42 +13,54 @@ class LabelerSkillModel(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "labeler_skill"
 
     labeler_id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True),
+        PGUUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
-
     type: Mapped[SkillType] = mapped_column(
-        sa.Enum(name="skill_type_enum"),
+        sa.String(20),
         nullable=False,
     )
+    # type: Mapped[SkillType] = mapped_column(
+    #     sa.Enum(name="skill_type_enum"),
+    #     nullable=False,
+    # )
     value: Mapped[str] = mapped_column(sa.String(100), nullable=False)
-
     proficiency: Mapped[Proficiency] = mapped_column(
-        sa.Enum(Proficiency, name="proficiency_enum"),
+        sa.String(20),
         nullable=False,
     )
+    # proficiency: Mapped[Proficiency] = mapped_column(
+    #     sa.Enum(Proficiency, name="proficiency_enum"),
+    #     nullable=False,
+    # )
 
     verified: Mapped[bool] = mapped_column(
         sa.Boolean,
         default=False,
         nullable=False,
     )
+    default_skill: Mapped[bool] = mapped_column(
+        sa.Boolean,
+        default=False,
+        nullable=False,
+    )
 
     verified_by: Mapped[UUID | None] = mapped_column(
-        UUID(as_uuid=True)
+        PGUUID(as_uuid=True)
     )
 
     verified_at: Mapped[sa.DateTime | None] = mapped_column(
         sa.DateTime(timezone=True)
     )
     certifications:Mapped[list["CertificationModel"]] = relationship(
-        "CertificationORM",
+        "CertificationModel",
         cascade="all, delete-orphan",
-        back_populates="labeler",
+        back_populates="skill",
+        uselist=False
     )
-    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="skills")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerModel", back_populates="skills")
 
     __table_args__ = (
         sa.UniqueConstraint(

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from uuid import uuid4, UUID
 from common.db import Base, TimestampMixin, UUIDMixin
-from app.domain.value_objects.enum import ProfileStatus
+from user_profile.domain.value_objects.enum import ProfileStatus
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from user_profile.infrastructure.database.models.profile_model import LabelerProfileModel
@@ -28,20 +28,20 @@ class LabelerModel(Base, TimestampMixin, UUIDMixin):
     # ===== Relationships =====
 
     profile: Mapped["LabelerProfileModel"] = relationship(
-        "LabelerProfileORM",
+        "LabelerProfileModel",
         uselist=False,
         cascade="all, delete-orphan",
         back_populates="labeler",
     )
 
     skills: Mapped[list["LabelerSkillModel"]] = relationship(
-        "LabelerSkillORM",
+        "LabelerSkillModel",
         cascade="all, delete-orphan",
         back_populates="labeler",
     )
 
     rating: Mapped["LabelerRatingModel"] = relationship(
-        "LabelerRatingORM",
+        "LabelerRatingModel",
         uselist=False,
         cascade="all, delete-orphan",
         back_populates="labeler",

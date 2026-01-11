@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   # Assignment Service API
-  api:
+  api-service:
     build:
       context: .
       dockerfile: Dockerfile
@@ -19,15 +19,15 @@ services:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - OTEL_ENABLED=false
       - LOG_LEVEL=DEBUG
-    # depends_on:
-    #   postgres:
-    #     condition: service_healthy
-    #   redis:
-    #     condition: service_healthy
-    #   kafka:
-    #     condition: service_healthy
-    # networks:
-    #   - adlp-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - adlp-network
 
   # PostgreSQL
   postgres:

@@ -49,6 +49,7 @@ class DatabaseSettings(PydanticBaseSettings):
     @property
     def async_url(self) -> str:
         """Build async PostgreSQL connection URL."""
+        print(f"postgresql+asyncpg://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/{self.NAME}")
         return f"postgresql+asyncpg://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/{self.NAME}"
 
     @property

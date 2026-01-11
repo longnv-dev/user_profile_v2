@@ -14,7 +14,8 @@ class LabelerRatingModel(Base, TimestampMixin, UUIDMixin):
     labeler_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
-        primary_key=True,
+        nullable=False,
+        index=True,
     )
 
     current: Mapped[int] = mapped_column(sa.Integer, nullable=False)
@@ -31,10 +32,10 @@ class LabelerRatingModel(Base, TimestampMixin, UUIDMixin):
         default=0.0,
     )
 
-    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="rating")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerModel", back_populates="rating")
 
     rating_changes = relationship(
-        "RatingChangeORM",
+        "RatingChangeModel",
         cascade="all, delete-orphan",
         back_populates="rating",
     )

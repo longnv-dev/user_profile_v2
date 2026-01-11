@@ -23,19 +23,17 @@ class ProfileUpdated(ProfileCreated):
     """Published when labeler updated Profile"""
     changed_fields: dict
 
-class Skill():
-    type: SkillType
-    value: str
-    proficiency: Proficiency
-    verified: bool
-    verified_by: str
-    verified_at: str
 
 class SkillVerified(DomainEvent):
     """Published when a labeler is accepted a skill"""
-
     labeler_id: str
-    skill: Skill
+    type: SkillType
+    value: str
+    proficiency: Proficiency
+    default_skill: bool
+    verified: bool
+    verified_by: str
+    verified_at: str
 
 
 class RatingUpdated(DomainEvent):

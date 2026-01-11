@@ -15,9 +15,10 @@ from user_profile.infrastructure.uow import UserProfileUnitOfWork as UnitOfWork
 @dataclass
 class ProfileCommand:
     """Command to create a new batch."""
-    user_id: UUID
-    full_name: str
-    country: str
+    id: UUID | None = None
+    user_id: UUID| None = None
+    full_name: str| None = None
+    country: str| None = None
     language: str | None = None
     bio: str | None = None
     avatar_url: str | None = None
@@ -46,7 +47,11 @@ class CreateOrUpdateProfileHandler:
             Created (or existing) profile ID if labeler exist
         """
         # 1. Idempotency check
-        existing = await self._uow.labelers.get(command.user_id)
+        if command.user_id:
+            existing = await self._uow.labelers.get_by_user_id(command.user_id)
+        else:
+            existing = await self._uow.labelers.get(command.id)
+        
         if not existing:
             labeler = Labeler.create(  
                                     user_id = command.user_id,
@@ -58,19 +63,20 @@ class CreateOrUpdateProfileHandler:
                                     timezone = command.timezone
                                     )
             await self._uow.labelers.save(labeler)
-            await self._uow.labelers.save_profile(labeler)
-            
+            await self._uow.labelers.save_profile(labeler.profile)
+            print(labeler.default_skill)
+            await self._uow.labelers.save_skill(labeler.default_skill)
         else:
             labeler = existing
-            if not labeler.profile:
-                labeler.add_or_update_profile(
-                                        labeler_id = command.id,
-                                        full_name = command.full_name,
-                                        country = command.country,
-                                        bio = command.bio,
-                                        avatar_url = command.avatar_url,
-                                        language = command.language,
-                                        timezone = command.timezone
-                                    )
-                await self._uow.labelers.save_profile(labeler)
+            labeler.add_or_update_profile(
+                                    full_name = command.full_name,
+                                    country = command.country,
+                                    bio = command.bio,
+                                    avatar_url = command.avatar_url,
+                                    language = command.language,
+                                    timezone = command.timezone
+                                )
+            await self._uow.labelers.save_profile(labeler.profile)
+            print(labeler.default_skill)
+            await self._uow.labelers.save_skill(labeler.default_skill)
         return labeler.id

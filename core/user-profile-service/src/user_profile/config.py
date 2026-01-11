@@ -39,7 +39,7 @@ class UserProfileSettings(CommonBaseSettings):
     API_HOST: str = "0.0.0.0"
     API_PORT: int = 8001
     API_PREFIX: str = "/api/v1"
-
+    DEBUG: bool =  True
     # Sub-settings (from common)
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
     redis: RedisSettings = Field(default_factory=RedisSettings)

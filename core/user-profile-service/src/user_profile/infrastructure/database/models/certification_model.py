@@ -2,7 +2,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from uuid import uuid4, UUID
-from infrastructure.database.base_model import Base, UUIDType
+
 from common.db import Base, TimestampMixin, UUIDMixin
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -12,9 +12,10 @@ class CertificationModel(Base, TimestampMixin, UUIDMixin):
     __tablename__ = "certification"
     skill_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
-        sa.ForeignKey("labeler.id", ondelete="CASCADE"),
+        sa.ForeignKey("labeler_skill.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+        primary_key=True,
     )
 
     # skill: Mapped[str] = mapped_column(
@@ -36,4 +37,4 @@ class CertificationModel(Base, TimestampMixin, UUIDMixin):
 
     validity_period: Mapped[int] = mapped_column(sa.Integer, nullable=False, default=0)
 
-    skill: Mapped["LabelerSkillModel"] = relationship("SkillORM", back_populates="certifications")
+    skill: Mapped["LabelerSkillModel"] = relationship("LabelerSkillModel", back_populates="certifications")

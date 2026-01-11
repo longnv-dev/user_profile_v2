@@ -1,5 +1,5 @@
 """Aggregates package."""
 
-from assignment.domain.aggregates.batch import Batch
+from user_profile.domain.aggregates.labeler import Labeler
 
-__all__ = ["Batch"]
+__all__ = ["Labeler"]

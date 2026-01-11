@@ -14,8 +14,9 @@ from common.api.exceptions import register_exception_handlers
 from common.cache import RedisClient
 from common.db import AsyncSessionManager
 from common.logging import setup_logging, CorrelationIdMiddleware
+from user_profile.infrastructure.uow import UnitOfWorkFactory
 
-from user_profile.api.v1.routes import health
+from user_profile.api.v1.routes import health, labeler, skill
 # batches, health, pool
 from user_profile.config import get_settings
 
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Initialize connections using common library
     session_manager = AsyncSessionManager(settings.db)
+    await session_manager.create_tables()
     redis_client = RedisClient(settings.redis)
     uow_factory = UnitOfWorkFactory(session_manager)        
 
@@ -45,7 +47,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     settings = get_settings()
-
+    print(settings)
     # Setup logging using common library
     setup_logging(
         level=settings.LOG_LEVEL,
@@ -79,7 +81,8 @@ def create_app() -> FastAPI:
 
     # Include routers
     app.include_router(health.router, tags=["health"])
-    # app.include_router(batches.router, prefix=settings.API_PREFIX, tags=["batches"])
+    app.include_router(labeler.router, prefix=settings.API_PREFIX, tags=["labeler"])
+    app.include_router(skill.router, prefix=settings.API_PREFIX, tags=["skill"])    
     # app.include_router(pool.router, prefix=settings.API_PREFIX, tags=["pool"])
 
     return app

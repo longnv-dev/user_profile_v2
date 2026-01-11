@@ -7,17 +7,16 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from user_profile.domain.value_objects.enum import  Proficiency, SkillType
-from user_profile.domain.value_objects.money import Money
-
 
 @dataclass
 class LabelerSkill:
     id: UUID = field(default_factory=uuid4)    
     labeler_id: UUID = field(default_factory=uuid4)
-    type: SkillType
+    type: SkillType = SkillType.NONE
     value:str = ""
     proficiency: Proficiency = Proficiency.BEGINNER
     verified: bool = False
+    default_skill: bool = False
     verified_by: UUID | None = None
     verified_at: datetime | None = None
     
@@ -28,8 +27,9 @@ class LabelerSkill:
         type: SkillType,
         value: str,
         proficiency: Proficiency,
+        default_skill: bool = False,
         verified: bool = False,
-        verified_by: str = ""
+        verified_by: UUID = None
     ) -> "LabelerSkill":
         """Factory method to create a new assignment.
 
@@ -51,15 +51,16 @@ class LabelerSkill:
             value = value,
             proficiency = proficiency,
             verified = verified,
+            default_skill = default_skill,
             verified_by = verified_by,
             verified_at = verified_at
         )
 
     def update(self, 
-            proficiency: Proficiency,
+            proficiency: Proficiency = None,
             value: str = "",
             verified: bool = False,
-            verified_by: str = ""
+            verified_by: UUID = None
         ) -> None:
         """Update completed task count (checkpoint).
 

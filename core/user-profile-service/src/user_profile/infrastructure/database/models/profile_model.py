@@ -13,7 +13,6 @@ class LabelerProfileModel(Base, TimestampMixin, UUIDMixin):
     labeler_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         sa.ForeignKey("labeler.id", ondelete="CASCADE"),
-        primary_key=True,
     )
 
     full_name: Mapped[str] = mapped_column(sa.String(255), nullable=False)
@@ -33,4 +32,4 @@ class LabelerProfileModel(Base, TimestampMixin, UUIDMixin):
     #     onupdate=sa.func.now(),
     # )
 
-    labeler: Mapped["LabelerModel"] = relationship("LabelerORM", back_populates="profile")
+    labeler: Mapped["LabelerModel"] = relationship("LabelerModel", back_populates="profile")
